@@ -69,6 +69,8 @@ def test_real_engine_output_is_a_valid_entry() -> None:
         (with_stats(your_messages=1), "implausible"),
         (with_stats(tool_calls=0), "implausible"),
         (with_stats(est_tokens_visible=0), "implausible"),
+        (with_stats(youre_right=1, absolutely_right=2), "absolutely_right is part of youre_right"),
+        (with_stats(youre_right=-1), "stats.youre_right"),
     ],
 )
 def test_rejects(entry: dict[str, Any], reason: str) -> None:

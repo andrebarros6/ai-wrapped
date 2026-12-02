@@ -117,6 +117,7 @@ def validate_entry(entry: Any) -> None:
             "web searches and code runs are tool calls",
         ),
         (s["est_tokens_visible"] >= s["your_words"], "estimated tokens can't be fewer than your words"),
+        (s["absolutely_right"] <= s["youre_right"], "absolutely_right is part of youre_right"),
     ]
     for ok, reason in rules:
         if not ok:
