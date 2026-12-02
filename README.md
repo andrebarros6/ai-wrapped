@@ -5,7 +5,7 @@ Private by design: your export is analysed in your own browser, and nothing is u
 
 **[Get yours → barrosbuilds.com/wrapped](https://www.barrosbuilds.com/wrapped)** · [See an example](https://www.barrosbuilds.com/wrapped/story#demo) · ⭐ Star this repo to get the 2027 edition
 
-<p align="center"><img src="docs/media/ai-wrapped-demo.gif" width="360" alt="The eight AI Wrapped cards: your year in a sentence, chats and messages, how you work, your chattiest day, your AI club, your AI clock, "you're right" versus thank-yous, and a 2027 prediction."></p>
+<p align="center"><img src="docs/media/ai-wrapped-demo.gif" width="360" alt="The eight AI Wrapped cards: your year in a sentence, chats and messages, how you work, your chattiest day, your AI club, your AI clock, how often Claude said you were right versus your thank-yous, and a 2027 prediction."></p>
 
 ## What you get
 
