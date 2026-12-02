@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-/* Barros Builds "Ember" — the default theme (see CLAUDE.md, design/story-brand). */
+/* Barros Builds "Terracotta" — the default theme (see CLAUDE.md, design/story-brand). */
 @theme inline {
   --color-ink: #1c1a17;
   --color-panel: #26231f;

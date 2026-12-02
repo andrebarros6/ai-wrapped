@@ -1,4 +1,4 @@
-// Card themes, taken from design/story-brand (default, "Ember") and design/story-dark.
+// Card themes, taken from design/story-brand (default, "Terracotta") and design/story-dark ("Cyberlime").
 // Each has two accents: one for numbers and the clock's peak, a second for the clock's hours and links.
 export type ThemeName = "brand" | "dark";
 
@@ -21,7 +21,7 @@ export interface CardTheme {
 export const THEMES: Record<ThemeName, CardTheme> = {
   brand: {
     name: "brand",
-    label: "Ember",
+    label: "Terracotta",
     bg: "#1C1A17",
     fg: "#E8DCC8",
     accent: "#D4882B",
@@ -36,7 +36,7 @@ export const THEMES: Record<ThemeName, CardTheme> = {
   },
   dark: {
     name: "dark",
-    label: "Dark",
+    label: "Cyberlime",
     bg: "#0E0F13",
     fg: "#F4F4F0",
     accent: "#C6F432",
