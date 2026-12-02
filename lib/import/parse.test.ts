@@ -54,7 +54,8 @@ describe("parseImport", () => {
       JSON.stringify({
         ...LITE,
         thanks: 30,
-        retries: 84,
+        youre_right: 67,
+        absolutely_right: 2,
         by_hour: hours,
         by_weekday: [1, 1, 1, 1, 1, 0, 0],
         chattiest_day: { date: "2026-02-25", messages: 36, topics: 6 },
@@ -63,7 +64,8 @@ describe("parseImport", () => {
     expect(out.split.shareable).toMatchObject({
       avg_messages_per_active_day: 11.3, // 900 messages / 80 active days
       thanks: 30,
-      retries: 84,
+      youre_right: 67,
+      absolutely_right: 2,
       by_hour: { "9": 225, "16": 450, "23": 225 },
       by_weekday: { Mon: 180, Tue: 180, Wed: 180, Thu: 180, Fri: 180 },
       chattiest_day: { date: "2026-02-25", messages: 36, topics: 6 },

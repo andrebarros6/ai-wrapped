@@ -49,7 +49,8 @@ test("lite JSON with the rhythm estimates gives all eight estimated cards", asyn
     JSON.stringify({
       ...LITE,
       thanks: 30,
-      retries: 84,
+      youre_right: 67,
+      absolutely_right: 2,
       by_hour: hours,
       by_weekday: [3, 5, 4, 4, 3, 1, 1],
       chattiest_day: { date: "2026-02-25", messages: 36, topics: 6 },
@@ -65,7 +66,8 @@ test("lite JSON with the rhythm estimates gives all eight estimated cards", asyn
   }
   const all = seen.join(" | ");
   expect(all).toContain("36 messages. 6 topics.");
-  expect(all).toContain("made Claude try again");
+  expect(all).toContain("67times Claude said you were right");
+  expect(all).toContain("Only 2 “absolutely”.");
   expect(all).toContain("busiest day");
   for (const card of seen) expect(card).toContain("ESTIMATED");
 });

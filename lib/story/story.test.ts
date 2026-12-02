@@ -12,7 +12,7 @@ import {
   earliestHabit,
   hourLabel,
   peakHour,
-  tryAgainVerdict,
+  rightVerdict,
   workHeadline,
   workTiles,
 } from "./derive";
@@ -68,7 +68,7 @@ describe("derive", () => {
       { value: 1151, label: "web searches" },
     ]);
     expect(clubLine(DEMO_STATS)).toMatch(/^1,151 web searches\. Your role: the /);
-    expect(tryAgainVerdict(84, 30)).toBe("Somewhere between demanding and polite.");
+    expect(rightVerdict(67, 30)).toBe("Claude agreed with you more than you thanked it.");
   });
 
   it("skips empty tiles and keeps chats first", () => {
@@ -80,9 +80,11 @@ describe("derive", () => {
   });
 
   it("verdicts cover the extremes", () => {
-    expect(tryAgainVerdict(0, 0)).toMatch(/Efficient/);
-    expect(tryAgainVerdict(2, 10)).toBe("Unfailingly polite.");
-    expect(tryAgainVerdict(50, 1)).toMatch(/Demanding/);
+    expect(rightVerdict(0, 0)).toBe("No flattery, no small talk.");
+    expect(rightVerdict(0, 5)).toMatch(/never once/);
+    expect(rightVerdict(5, 0)).toMatch(/never said thanks/);
+    expect(rightVerdict(10, 9)).toMatch(/fair trade/);
+    expect(rightVerdict(2, 10)).toBe("You thanked Claude more than it agreed with you.");
   });
 
   it("default texts are within the edit limits for extreme stats", () => {

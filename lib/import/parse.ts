@@ -56,6 +56,8 @@ function estimatedRhythm(o: Record<string, unknown>) {
     avg_messages_per_active_day: days > 0 && total > 0 ? Math.round((total / days) * 10) / 10 : undefined,
     thanks: num(o.thanks),
     retries: num(o.retries),
+    youre_right: num(o.youre_right),
+    absolutely_right: num(o.absolutely_right),
     by_hour: spread(o.by_hour, Array.from({ length: 24 }, (_, h) => String(h)), total),
     by_weekday: spread(o.by_weekday, WEEKDAYS, total),
   };

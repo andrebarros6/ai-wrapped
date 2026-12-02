@@ -14,7 +14,7 @@ import {
   peakHour,
   percent,
   plural,
-  tryAgainVerdict,
+  rightVerdict,
   workHeadline,
   workTiles,
 } from "@/lib/story/derive";
@@ -247,19 +247,31 @@ export const CARDS: CardDef[] = [
     },
   },
   {
-    key: "try-again",
-    label: "Try again",
-    cta: "Are you nicer to your AI?",
+    key: "youre-right",
+    label: "You're right",
+    cta: "Is your AI this agreeable?",
     sql: ["30_text.sql"],
     // Lite estimates fill it only when the reply included them.
-    available: (s) => s.source !== "lite-prompt" || s.retries + s.thanks > 0,
+    available: (s) => s.source !== "lite-prompt" || s.youre_right + s.thanks > 0,
     Body: ({ s, t }) => (
       <>
+        <span style={mono(t, 30, { color: t.accent })}>{"“YOU'RE ABSOLUTELY RIGHT!”"}</span>
         <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-          <span style={{ fontSize: 189, fontWeight: 800, lineHeight: 0.85, color: t.accent }}>{fmt(s.retries)}</span>
-          <span style={{ fontSize: 52, fontWeight: 800, lineHeight: 1.1 }}>
-            {plural(s.retries, "time", "times")} you made Claude try again
+          <span style={{ fontSize: 189, fontWeight: 800, lineHeight: 0.85, color: t.accent }}>
+            {fmt(s.youre_right)}
           </span>
+          <span style={{ fontSize: 52, fontWeight: 800, lineHeight: 1.1 }}>
+            {plural(s.youre_right, "time", "times")} Claude said you were right
+          </span>
+          {s.youre_right > 0 && (
+            <span style={mono(t, 28, { opacity: 0.8, marginTop: 8 })}>
+              {s.absolutely_right === 0
+                ? "None of them “absolutely”."
+                : s.absolutely_right === s.youre_right
+                  ? "Every single one “absolutely”."
+                  : `Only ${fmt(s.absolutely_right)} “absolutely”.`}
+            </span>
+          )}
         </div>
         <div style={{ height: 2, background: t.line }} />
         <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
@@ -268,7 +280,7 @@ export const CARDS: CardDef[] = [
             {plural(s.thanks, "time", "times")} you said thanks
           </span>
         </div>
-        <span style={mono(t, 28, { opacity: 0.8 })}>{tryAgainVerdict(s.retries, s.thanks)}</span>
+        <span style={mono(t, 28, { opacity: 0.8 })}>{rightVerdict(s.youre_right, s.thanks)}</span>
       </>
     ),
   },

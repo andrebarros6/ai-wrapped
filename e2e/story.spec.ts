@@ -43,14 +43,14 @@ test("export → story: navigate all 8 cards with the keyboard", async ({ page }
 test("cards show this export's numbers", async ({ page }) => {
   await analyse(page, "UTC");
   await openStory(page);
-  const g = golden("edge-cases", "UTC") as { chats: number; your_messages: number; retries: number; club: string };
+  const g = golden("edge-cases", "UTC") as { chats: number; your_messages: number; youre_right: number; club: string };
 
   await page.keyboard.press("ArrowRight");
   await expect(card(page)).toContainText(`${g.chats}chats started`);
   await expect(card(page)).toContainText(`${g.your_messages}messages sent`);
   await page.keyboard.press("End");
   await page.keyboard.press("ArrowLeft");
-  await expect(card(page)).toContainText(`${g.retries}times you made Claude try again`);
+  await expect(card(page)).toContainText(`${g.youre_right}times Claude said you were right`);
   await page.keyboard.press("Home");
   for (let i = 0; i < 4; i++) await page.keyboard.press("ArrowRight");
   await expect(card(page)).toContainText(`${g.club} Club`);

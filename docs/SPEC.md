@@ -26,7 +26,7 @@ Which ZIPs to drop: `conversations`, `projects`, `design_chats`, `claude_code_cl
 4. **Chattiest day** — date, messages, number of topics, one user-chosen safe example; vs average day.
 5. **AI Club** — one of six clubs (Researchers, Builders, Coders, Night Shift, Polyglots, Talkers) with the rule shown on the card. Thresholds are v1 placeholders, recalibrated from the open Wall dataset.
 6. **AI Clock** — radial chart of messages by hour; archetype from peak hour (e.g. Early Bird, Afternoon Operator, Night Shift); busiest weekday; % after 10pm.
-7. **Try again** — retries (edits + regenerations) vs thank-yous.
+7. **You're right** — "You're absolutely right!": how often Claude told you you were right (and how many were "absolutely") vs your thank-yous. Replaced "Try again" (retries) on 2026-12-02; retries are still computed, shared and in the Wall dataset.
 8. **2027 prediction** — playful, templated or user-edited; "come back next December".
 
 Spare cards (theme packs later): em-dashes Claude sent you, words you wrote vs Claude (in novels), one-shot chats, longest break, weekday warrior. Stretch: `/explore` with a calendar heatmap, tool mix by month, chat-length distribution.

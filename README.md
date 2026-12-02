@@ -5,11 +5,11 @@ Private by design: your export is analysed in your own browser, and nothing is u
 
 **[Get yours → barrosbuilds.com/wrapped](https://www.barrosbuilds.com/wrapped)** · [See an example](https://www.barrosbuilds.com/wrapped/story#demo) · ⭐ Star this repo to get the 2027 edition
 
-<p align="center"><img src="docs/media/ai-wrapped-demo.gif" width="360" alt="The eight AI Wrapped cards: your year in a sentence, chats and messages, how you work, your chattiest day, your AI club, your AI clock, retries versus thank-yous, and a 2027 prediction."></p>
+<p align="center"><img src="docs/media/ai-wrapped-demo.gif" width="360" alt="The eight AI Wrapped cards: your year in a sentence, chats and messages, how you work, your chattiest day, your AI club, your AI clock, "you're right" versus thank-yous, and a 2027 prediction."></p>
 
 ## What you get
 
-Eight cards (1080×1350, ready for LinkedIn or Instagram): your year in one sentence, the numbers, how you work, your chattiest day, your **AI club** (Researchers, Builders, Coders, Night Shift, Polyglots or Talkers), your **AI clock**, how often you made Claude try again versus said thanks, and a prediction for 2027.
+Eight cards (1080×1350, ready for LinkedIn or Instagram): your year in one sentence, the numbers, how you work, your chattiest day, your **AI club** (Researchers, Builders, Coders, Night Shift, Polyglots or Talkers), your **AI clock**, how often Claude told you **"You're absolutely right!"** versus how often you said thanks, and a prediction for 2027.
 
 Then compare: send a friend your link and see who wins each stat, or tag your team and join the **[Wall](wall/)**.
 

@@ -34,7 +34,8 @@ describe("cards", () => {
     expect(render(4)).toContain("Researchers Club");
     expect(render(5)).toContain("Afternoon Operator");
     expect(render(5)).toContain("4pm");
-    expect(render(6)).toContain(">84<");
+    expect(render(6)).toContain(">67<");
+    expect(render(6)).toContain("Only 2 “absolutely”.");
     expect(render(7)).toContain("Ship product #11 from Almería.");
   });
 

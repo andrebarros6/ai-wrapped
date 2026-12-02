@@ -142,11 +142,14 @@ export function clubLine(s: CardStats): string {
   return hero[s.club] + role;
 }
 
-export function tryAgainVerdict(retries: number, thanks: number): string {
-  if (retries === 0 && thanks === 0) return "Efficient. No retries, no small talk.";
-  if (thanks >= retries * 1.5) return "Unfailingly polite.";
-  if (thanks >= retries * 0.3) return "Somewhere between demanding and polite.";
-  return "Demanding. Claude can take it.";
+/** "You're right" from Claude vs your thank-yous: who was nicer to whom. */
+export function rightVerdict(right: number, thanks: number): string {
+  if (right === 0 && thanks === 0) return "No flattery, no small talk.";
+  if (right === 0) return "Claude never once said you were right. You thanked it anyway.";
+  if (thanks === 0) return "Claude kept agreeing. You never said thanks.";
+  if (right >= thanks * 1.5) return "Claude agreed with you more than you thanked it.";
+  if (thanks >= right * 1.5) return "You thanked Claude more than it agreed with you.";
+  return "A fair trade: agreement for gratitude.";
 }
 
 export function defaultOpener(s: CardStats): string {

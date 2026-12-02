@@ -26,7 +26,8 @@ with this JSON in one code block, filling in every value:
   "night_share": 0.0,
   "languages": 1,
   "thanks": 0,
-  "retries": 0,
+  "youre_right": 0,
+  "absolutely_right": 0,
   "by_hour": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
   "by_weekday": [0, 0, 0, 0, 0, 0, 0],
   "chattiest_day": {"date": "2026-MM-DD", "messages": 0, "topics": 0},
@@ -38,8 +39,10 @@ with this JSON in one code block, filling in every value:
 Definitions: chats = conversations I started in 2026; your_messages = messages I sent;
 night_share = share of my messages sent between 22:00 and 05:00 (0 to 1); languages = how many
 languages I chatted in; thanks = times I thanked you (thanks, thank you, obrigado, merci...);
-retries = times I asked you to redo, retry or fix an answer; by_hour = 24 numbers, how many of
-my messages fell in each hour from 00:00 to 23:00, my local time; by_weekday = 7 numbers, Monday
+youre_right = times you told me "you're right" or "you are right" (with or without a word like
+"absolutely" in between); absolutely_right = how many of those said "absolutely"; by_hour = 24
+numbers, how many of my messages fell in each hour from 00:00 to 23:00, my local time;
+by_weekday = 7 numbers, Monday
 to Sunday; chattiest_day = the date I sent the most messages, how many, and how many different
 topics that day; club = the one that fits me best (Researchers: most web searches,
 Builders: most files and artifacts, Coders: most code runs, Night Shift: most messages after 10pm,
