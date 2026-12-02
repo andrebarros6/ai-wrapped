@@ -6,7 +6,8 @@ import { useMemo, useRef, useState } from "react";
 
 import { type CardDef, StoryCard } from "@/components/cards/cards";
 import { encodeShare, tokenFromInput } from "@/lib/share/codec";
-import { cardFileName, cardToPng, saveBlob } from "@/lib/share/png";
+import { jpegsToPdf, pngToJpeg } from "@/lib/share/pdf";
+import { cardFileName, cardToPng, PNG_H, PNG_W, saveBlob } from "@/lib/share/png";
 import { BASE_PATH } from "@/lib/site";
 import type { StoryEdits } from "@/lib/story/edits";
 import type { CardStats } from "@/lib/story/schema";
@@ -65,9 +66,24 @@ export function SharePanel({ stats, edits, deck, index }: Props) {
       <section className="flex flex-col gap-3">
         <h3 className="font-display text-lg font-bold">Post the cards</h3>
         <p className="text-sm text-cream/80">
-          Images are made right here in your browser at 1080×1350, the size LinkedIn and Instagram like.
+          Images are made right here in your browser at 1080×1350, the size LinkedIn and Instagram like. For
+          LinkedIn, the PDF posts all cards as one swipeable carousel: start a post, choose{" "}
+          <em>Add a document</em>, and upload it.
         </p>
         <div className="flex flex-wrap gap-2">
+          <Btn
+            testId="download-pdf"
+            disabled={!!busy}
+            onClick={() =>
+              run("pdf", async () => {
+                const pages: Uint8Array[] = [];
+                for (let i = 0; i < deck.length; i++) pages.push(await pngToJpeg(await render(i)));
+                saveBlob(jpegsToPdf(pages, PNG_W, PNG_H), "ai-wrapped-2026-linkedin.pdf");
+              })
+            }
+          >
+            {busy === "pdf" ? `Making ${deck.length} pages…` : "LinkedIn carousel (.pdf)"}
+          </Btn>
           <Btn
             testId="download-card"
             disabled={!!busy}

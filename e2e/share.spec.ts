@@ -53,6 +53,21 @@ test("downloads all eight cards as a ZIP", async ({ page }) => {
   for (const n of names) expect(pngSize(await zip.file(n)!.async("uint8array"))).toEqual({ w: 1080, h: 1350 });
 });
 
+test("downloads all eight cards as one LinkedIn carousel PDF", async ({ page }) => {
+  await ownStory(page);
+  const [download] = await Promise.all([page.waitForEvent("download"), page.getByTestId("download-pdf").click()]);
+  expect(download.suggestedFilename()).toBe("ai-wrapped-2026-linkedin.pdf");
+  const pdf = readFileSync((await download.path())!);
+  const text = pdf.toString("latin1");
+  expect(text.startsWith("%PDF-1.4")).toBe(true);
+  expect(text).toContain("/Type /Pages /Count 8 ");
+  expect(text.match(/\/Width 1080 \/Height 1350 [^>]*\/Filter \/DCTDecode/g)).toHaveLength(8);
+  // Real JPEGs, big enough to be a rendered card, small enough to upload easily.
+  expect(text.match(/stream\n\xff\xd8\xff/g)).toHaveLength(8);
+  expect(pdf.length).toBeGreaterThan(200_000);
+  expect(pdf.length).toBeLessThan(8_000_000);
+});
+
 test("share link opens the same story, and its stats never reach a server", async ({ page, context }) => {
   await ownStory(page);
   await page.getByTestId("share-panel").waitFor();
