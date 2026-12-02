@@ -12,6 +12,7 @@ import {
   earliestHabit,
   hourLabel,
   peakHour,
+  flatteryCard,
   rightVerdict,
   workHeadline,
   workTiles,
@@ -194,5 +195,28 @@ describe("schema", () => {
     expect(s.by_hour).toEqual({});
     expect(s.chattiest_day).toBeNull();
     expect(toCardStats(null).chats).toBe(0);
+  });
+});
+
+describe("which AI the story is about", () => {
+  it("names the AI in verdicts and the default opener", () => {
+    expect(rightVerdict(67, 30, "chatgpt", "praise")).toBe("ChatGPT flattered you more than you thanked it.");
+    expect(rightVerdict(0, 5, "other")).toBe("Your AI never once said you were right. You thanked it anyway.");
+    expect(rightVerdict(2, 10, "gemini")).toBe("You thanked Gemini more than it agreed with you.");
+    expect(defaultOpener(toCardStats({ platform: "chatgpt" }))).toBe("A quiet year with ChatGPT. Next year starts now.");
+  });
+
+  it("card 7 is the AI's own signature compliment", () => {
+    const claude = flatteryCard(toCardStats({ youre_right: 67, absolutely_right: 2, thanks: 30 }));
+    expect([claude.kicker, claude.count, claude.sub]).toEqual(["“YOU'RE ABSOLUTELY RIGHT!”", 67, "Only 2 “absolutely”."]);
+    const gpt = flatteryCard(toCardStats({ platform: "chatgpt", great_question: 41, youre_right: 9, thanks: 12 }));
+    expect([gpt.label, gpt.kicker, gpt.count, gpt.line, gpt.sub]).toEqual([
+      "Great question",
+      "“GREAT QUESTION!”",
+      41,
+      "times ChatGPT called your question great",
+      "Plus 9 “you're right”.",
+    ]);
+    expect(flatteryCard(toCardStats({ platform: "other", youre_right: 1 })).line).toBe("time your AI said you were right");
   });
 });

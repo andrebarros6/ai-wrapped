@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { FIXTURES, golden, TIMEZONES } from "@/e2e/fixtures";
 
-import { SHAREABLE_METRICS, splitStats } from "./stats";
+import { PROMPT_ONLY_METRICS, SHAREABLE_METRICS, splitStats } from "./stats";
 
 /** Every string *value* (not key) anywhere in a JSON-like value. */
 function stringValues(v: unknown): string[] {
@@ -41,6 +41,7 @@ describe("splitStats", () => {
     const keys = Object.keys(golden("edge-cases", "UTC")).filter(
       (k) => !["chat_titles", "chattiest_day_titles", "your_top_words", "longest_chat"].includes(k),
     );
-    expect([...keys].sort()).toEqual([...SHAREABLE_METRICS].sort());
+    const fromEngine = SHAREABLE_METRICS.filter((k) => !(PROMPT_ONLY_METRICS as readonly string[]).includes(k));
+    expect([...keys].sort()).toEqual([...fromEngine].sort());
   });
 });

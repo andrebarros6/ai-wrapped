@@ -3,7 +3,7 @@
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 
-import { deckFor, StoryCard } from "@/components/cards/cards";
+import { cardLabel, deckFor, StoryCard } from "@/components/cards/cards";
 import { defaultEdits, saveEdits, type StoryEdits } from "@/lib/story/edits";
 import type { CardStats } from "@/lib/story/schema";
 import { THEMES } from "@/lib/story/theme";
@@ -86,7 +86,7 @@ export function StoryViewer({ stats, initialEdits, titleSuggestions, persist, re
       <div className="mx-auto flex w-full flex-col gap-4" style={{ maxWidth: "min(100%, calc((100dvh - 170px) * 0.8))" }}>
         <section
           aria-roledescription="slide"
-          aria-label={`Card ${index + 1} of ${deck.length}: ${card.label}`}
+          aria-label={`Card ${index + 1} of ${deck.length}: ${cardLabel(card, stats)}`}
           data-testid="story-card"
           data-index={index}
           className="cursor-pointer touch-pan-y overflow-hidden rounded-2xl select-none"

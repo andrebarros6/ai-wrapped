@@ -1,7 +1,7 @@
 # AI Wrapped 2026
 
-**Your year with Claude, as eight story cards you can share and compare.**
-Private by design: your export is analysed in your own browser, and nothing is uploaded. There's no server to upload it to.
+**Your AI year, wrapped: eight story cards about your 2026 with Claude, ChatGPT or any AI, to share and compare.**
+Private by design: your export is analysed in your own browser, and nothing about your chats is uploaded. Takes 30 seconds with one prompt, or 5 minutes for exact numbers from your export.
 
 **[Get yours → barrosbuilds.com/wrapped](https://www.barrosbuilds.com/wrapped)** · [See an example](https://www.barrosbuilds.com/wrapped/story#demo) · ⭐ Star this repo to get the 2027 edition
 
@@ -13,12 +13,13 @@ Eight cards (1080×1350, ready for LinkedIn or Instagram): your year in one sent
 
 Then compare: send a friend your link and see who wins each stat, or tag your team and join the **[Wall](wall/)**.
 
-## Three ways in
+## Four ways in
 
 | | How | Time | Numbers |
 |---|---|---|---|
-| **Website** | Export your data from Claude (Settings → Privacy → Export data) and drop the ZIPs on [the site](https://www.barrosbuilds.com/wrapped). | ~5 min | Exact |
-| **Prompt kit** | Run [`prompts/full.md`](prompts/full.md) (with your export) or [`prompts/lite.md`](prompts/lite.md) (no export) in your own Claude account, then paste the reply at [/import](https://www.barrosbuilds.com/wrapped/import). | 30 s to 5 min | Exact or estimated |
+| **Quick** | On [the site](https://www.barrosbuilds.com/wrapped), copy one prompt ([`prompts/lite.md`](prompts/lite.md)) into Claude and paste its reply. No export needed. | 30 s | Estimated (often 30–60% low) |
+| **Exact, on the site** | Export your data from Claude (Settings → Privacy → Export data) and drop the ZIPs on [the site](https://www.barrosbuilds.com/wrapped#exact). | ~5 min | Exact |
+| **Exact, in your own Claude** | Attach your export and run [`prompts/full.md`](prompts/full.md) in your own Claude account, then paste the reply at [/import](https://www.barrosbuilds.com/wrapped/import). | ~5 min | Exact |
 | **Command line** | `pip install -r requirements.txt` then `python scripts/wrapped.py path/to/export Europe/Lisbon` | 1 min | Exact |
 
 ## Private by design
@@ -43,7 +44,7 @@ export ZIPs ─► JSZip (Web Worker) ─► DuckDB-WASM: chats, messages, block
 
 - **Every metric is plain SQL** in [`sql/`](sql/), with a header saying what it measures. The site and the CLI run the same files, and each card has a "Show the query" button.
 - **The numbers are tested for exactness.** The browser, the CLI and the prompt kit produce identical results on synthetic exports in five timezones, including year boundaries, daylight saving, emoji, edits and regenerations.
-- Static site (Next.js, `output: "export"`). No backend, nothing to patch or scale.
+- Every page is static (Next.js). The only server code is an anonymous story counter that receives `{"source": "lite-prompt"}` and keeps totals: [`lib/count/server.ts`](lib/count/server.ts).
 
 ## The Wall and the open dataset
 

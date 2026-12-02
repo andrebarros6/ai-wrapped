@@ -14,13 +14,13 @@ const dmMono = DM_Mono({ subsets: ["latin"], weight: ["400", "500"], variable: "
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: "AI Wrapped 2026 · your year with Claude",
+  title: "AI Wrapped 2026 · your AI year, wrapped",
   description:
-    "Your year with Claude as story cards you can share and compare. Your export is analysed in your browser and never uploaded.",
+    "Your year with Claude, ChatGPT or any AI as story cards you can share and compare. 30 seconds with one prompt; your chats never reach our server.",
   alternates: { canonical: SITE_URL },
   openGraph: {
     title: "AI Wrapped 2026",
-    description: "Your year with Claude, in eight cards. Private by design: nothing is uploaded.",
+    description: "Your AI year, wrapped: eight cards about your 2026 with Claude, ChatGPT or any AI.",
     url: SITE_URL,
     siteName: "Barros Builds",
     type: "website",

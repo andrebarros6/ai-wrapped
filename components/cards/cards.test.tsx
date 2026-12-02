@@ -67,6 +67,32 @@ describe("cards", () => {
     expect(deckFor(DEMO_STATS)).toHaveLength(8);
   });
 
+  it("a ChatGPT story names ChatGPT, never Claude", () => {
+    const gpt = toCardStats({
+      source: "lite-prompt",
+      platform: "chatgpt",
+      chats: 200,
+      your_messages: 1500,
+      great_question: 41,
+      youre_right: 9,
+      thanks: 12,
+      by_hour: { "14": 900, "21": 600 },
+    });
+    const deck = deckFor(gpt);
+    const html = deck
+      .map((def, i) =>
+        renderToStaticMarkup(
+          <StoryCard def={def} n={i + 1} total={deck.length} s={gpt} e={defaultEdits(gpt)} t={THEMES.brand} />,
+        ),
+      )
+      .join(" | ");
+    expect(html).not.toContain("Claude");
+    expect(html).toContain("How do you use ChatGPT?");
+    expect(html).toContain("“GREAT QUESTION!”");
+    expect(html).toContain("times ChatGPT called your question great");
+    expect(html).toContain("Is your AI this flattering?");
+  });
+
   it("survives empty stats", () => {
     const empty = toCardStats({});
     for (let i = 0; i < CARDS.length; i++) expect(() => render(i, empty, defaultEdits(empty))).not.toThrow();

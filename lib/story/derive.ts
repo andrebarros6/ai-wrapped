@@ -1,5 +1,5 @@
 // Turns stats into the words on the cards. Pure functions, unit-tested.
-import { CLUBS, type Club } from "./constants";
+import { aiName, CLUBS, type Club, type Platform } from "./constants";
 import type { CardStats } from "./schema";
 
 const nf = new Intl.NumberFormat("en");
@@ -142,18 +142,71 @@ export function clubLine(s: CardStats): string {
   return hero[s.club] + role;
 }
 
-/** "You're right" from Claude vs your thank-yous: who was nicer to whom. */
-export function rightVerdict(right: number, thanks: number): string {
-  if (right === 0 && thanks === 0) return "No flattery, no small talk.";
-  if (right === 0) return "Claude never once said you were right. You thanked it anyway.";
-  if (thanks === 0) return "Claude kept agreeing. You never said thanks.";
-  if (right >= thanks * 1.5) return "Claude agreed with you more than you thanked it.";
-  if (thanks >= right * 1.5) return "You thanked Claude more than it agreed with you.";
-  return "A fair trade: agreement for gratitude.";
+type Flattery = "agree" | "praise";
+
+/** Your AI's flattery ("you're right", or "great question") vs your thank-yous: who was nicer to whom. */
+export function rightVerdict(flattery: number, thanks: number, platform: Platform = "claude", kind: Flattery = "agree"): string {
+  const Name = aiName(platform, true);
+  const name = aiName(platform);
+  const agree = kind === "agree";
+  if (flattery === 0 && thanks === 0) return "No flattery, no small talk.";
+  if (flattery === 0)
+    return `${Name} never once ${agree ? "said you were right" : "called a question great"}. You thanked it anyway.`;
+  if (thanks === 0) return `${Name} kept ${agree ? "agreeing" : "flattering you"}. You never said thanks.`;
+  if (flattery >= thanks * 1.5) return `${Name} ${agree ? "agreed with you" : "flattered you"} more than you thanked it.`;
+  if (thanks >= flattery * 1.5) return `You thanked ${name} more than it ${agree ? "agreed with you" : "flattered you"}.`;
+  return `A fair trade: ${agree ? "agreement" : "flattery"} for gratitude.`;
+}
+
+export interface FlatteryCard {
+  label: string;
+  cta: string;
+  kicker: string;
+  count: number;
+  line: string;
+  sub: string | null;
+  verdict: string;
+}
+
+/**
+ * Card 7, the AI's signature compliment. Claude's is the "You're absolutely right!" meme; ChatGPT's
+ * is "Great question!". Other AIs get the "you're right" version under their own name.
+ */
+export function flatteryCard(s: CardStats): FlatteryCard {
+  const name = aiName(s.platform);
+  if (s.platform === "chatgpt") {
+    const n = s.great_question;
+    return {
+      label: "Great question",
+      cta: "Is your AI this flattering?",
+      kicker: "“GREAT QUESTION!”",
+      count: n,
+      line: `${plural(n, "time", "times")} ChatGPT called your question great`,
+      sub: s.youre_right > 0 ? `Plus ${fmt(s.youre_right)} “you're right”.` : null,
+      verdict: rightVerdict(n, s.thanks, s.platform, "praise"),
+    };
+  }
+  const n = s.youre_right;
+  return {
+    label: "You're right",
+    cta: "Is your AI this agreeable?",
+    kicker: "“YOU'RE ABSOLUTELY RIGHT!”",
+    count: n,
+    line: `${plural(n, "time", "times")} ${name} said you were right`,
+    sub:
+      n === 0
+        ? null
+        : s.absolutely_right === 0
+          ? "None of them “absolutely”."
+          : s.absolutely_right === n
+            ? "Every single one “absolutely”."
+            : `Only ${fmt(s.absolutely_right)} “absolutely”.`,
+    verdict: rightVerdict(n, s.thanks, s.platform),
+  };
 }
 
 export function defaultOpener(s: CardStats): string {
-  if (s.chats === 0) return "A quiet year with Claude. Next year starts now.";
+  if (s.chats === 0) return `A quiet year with ${aiName(s.platform)}. Next year starts now.`;
   return `${fmt(s.chats)} ${plural(s.chats, "chat", "chats")} over ${fmt(s.active_days)} ${plural(
     s.active_days,
     "day",

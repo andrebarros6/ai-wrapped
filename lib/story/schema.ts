@@ -2,9 +2,9 @@
 // missing or malformed input (older share links, prompt-kit JSON, hand-edited data).
 import { z } from "zod";
 
-import { CLUBS, SOURCES } from "./constants";
+import { CLUBS, PLATFORMS, SOURCES } from "./constants";
 
-export { type Club, CLUBS, type Source, SOURCES } from "./constants";
+export { aiName, type Club, CLUBS, type Platform, PLATFORMS, type Source, SOURCES } from "./constants";
 
 const MAX = 1e9;
 const count = z.number().finite().min(0).max(MAX).catch(0);
@@ -13,6 +13,7 @@ const counts = z.record(z.string().max(32), z.number().finite().min(0).max(MAX))
 
 export const CardStatsSchema = z.object({
   source: z.enum(SOURCES).catch("claude-export"),
+  platform: z.enum(PLATFORMS).catch("claude"),
   chats: count,
   your_messages: count,
   claude_messages: count,
@@ -36,6 +37,7 @@ export const CardStatsSchema = z.object({
   em_dashes_from_claude: count,
   youre_right: count,
   absolutely_right: count,
+  great_question: count,
   tool_calls: count,
   web_searches: count,
   code_runs: count,

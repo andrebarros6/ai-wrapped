@@ -1,6 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
 
-// Runs against the real static export (npm run build first), served under /wrapped.
+// Runs against the production build (npm run build first) with `next start`, under /wrapped and
+// the production headers (CSP included).
 export default defineConfig({
   testDir: "e2e",
   testMatch: "*.spec.ts",
@@ -15,7 +16,7 @@ export default defineConfig({
     { name: "chromium-heavy", use: { ...devices["Desktop Chrome"] }, grep: /@heavy/, dependencies: ["chromium"] },
   ],
   webServer: {
-    command: "node scripts/serve-static.mjs",
+    command: "npx next start -p 4317 -H 127.0.0.1",
     url: "http://127.0.0.1:4317/wrapped/",
     reuseExistingServer: !process.env.CI,
   },

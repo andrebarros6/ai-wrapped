@@ -3,12 +3,12 @@ import { readFileSync } from "node:fs";
 
 import { expect, test } from "@playwright/test";
 
-import { fixtureZips, golden } from "./fixtures";
+import { fixtureZips, golden, isCounterPing } from "./fixtures";
 
 test("live: export → story → PNG, nothing leaves the site", async ({ page, baseURL }) => {
   const origin = new URL(baseURL!).origin;
-  const requests: { url: string; method: string }[] = [];
-  page.on("request", (r) => requests.push({ url: r.url(), method: r.method() }));
+  const requests: { url: string; method: string; body: string | null }[] = [];
+  page.on("request", (r) => requests.push({ url: r.url(), method: r.method(), body: r.postData() }));
 
   const res = await page.goto("./");
   expect(res?.status()).toBe(200);
@@ -32,6 +32,8 @@ test("live: export → story → PNG, nothing leaves the site", async ({ page, b
 
   const offsite = requests.filter((r) => new URL(r.url).origin !== origin);
   expect(offsite).toEqual([]);
-  expect(requests.filter((r) => !["GET", "HEAD"].includes(r.method) && !r.url.includes("/_vercel/insights/"))).toEqual([]);
+  expect(
+    requests.filter((r) => !["GET", "HEAD"].includes(r.method) && !r.url.includes("/_vercel/insights/") && !isCounterPing(r)),
+  ).toEqual([]);
   console.log(`requests: ${requests.length}, all to ${origin}; methods: ${[...new Set(requests.map((r) => r.method))].join(",")}`);
 });

@@ -18,7 +18,7 @@ export default function ImportPage() {
           only the totals come back, and they never leave this browser unless you share them.
         </p>
       </header>
-      <ImportPanel />
+      <ImportPanel kits={["full", "lite"]} />
     </main>
   );
 }

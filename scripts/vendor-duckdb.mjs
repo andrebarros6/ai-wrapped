@@ -10,7 +10,7 @@ import { ENGINE_VERSION } from "./duckdb-version.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const dist = join(root, "node_modules", "@duckdb", "duckdb-wasm", "dist");
-// Versioned folder, so the files can be cached forever (see vercel.json) and a version bump changes the URL.
+// Versioned folder, so the files can be cached forever (see next.config.ts) and a version bump changes the URL.
 const PKG_VERSION = JSON.parse(readFileSync(join(root, "node_modules", "@duckdb", "duckdb-wasm", "package.json"), "utf8")).version;
 const publicDir = join(root, "public", "duckdb");
 const out = join(publicDir, PKG_VERSION);

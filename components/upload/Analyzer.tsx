@@ -13,6 +13,7 @@ import {
   UnsupportedBrowserError,
   WrappedEngine,
 } from "@/lib/engine/engine";
+import { countStory } from "@/lib/count/client";
 import { detectTimeZone, isValidTimeZone } from "@/lib/engine/render";
 import { saveSession, type SessionStats } from "@/lib/engine/session";
 import { splitStats } from "@/lib/engine/stats";
@@ -124,6 +125,7 @@ export function Analyzer() {
       const full = await engine.compute(zone);
       const stats = saveSession(splitStats(full), zone);
       if (!alreadyLoaded) clearEdits(); // a new export is a new story; a timezone change keeps edits
+      countStory("claude-export");
       setPhase({ kind: "done", stats });
     },
     [warmUp],

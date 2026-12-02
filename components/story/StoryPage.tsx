@@ -4,10 +4,11 @@ import Link from "next/link";
 import { useMemo, useSyncExternalStore } from "react";
 
 import { readLocalOnly, SESSION_KEY } from "@/lib/engine/session";
+import { REPO_URL } from "@/lib/site";
 import { DEMO_EDITS, DEMO_STATS } from "@/lib/story/demo";
 import { loadEdits } from "@/lib/story/edits";
 import { safeTitles } from "@/lib/story/safety";
-import { toCardStats } from "@/lib/story/schema";
+import { aiName, toCardStats } from "@/lib/story/schema";
 
 import { StoryViewer } from "./StoryViewer";
 
@@ -77,8 +78,16 @@ export function StoryPage() {
       {story.stats.source === "lite-prompt" && (
         <p className="mb-4 max-w-2xl text-sm text-cream/80" data-testid="rough-banner">
           <span className="font-mono text-amber">ROUGH ESTIMATE · </span>
-          Claude guessed these from the part of your history it can search, so they can be well off (often
-          30–60% low). <Link href="/">Get your exact numbers from your export →</Link>
+          {aiName(story.stats.platform, true)} guessed these from the part of your history it can search, so they
+          can be well off (often 30–60% low).{" "}
+          {story.stats.platform === "claude" ? (
+            <Link href="/#exact">Get your exact numbers from your export →</Link>
+          ) : (
+            <>
+              Exact numbers need a Claude export for now.{" "}
+              <a href={`${REPO_URL}/blob/main/CONTRIBUTING.md`}>Help add {aiName(story.stats.platform)} exports →</a>
+            </>
+          )}
         </p>
       )}
       <StoryViewer

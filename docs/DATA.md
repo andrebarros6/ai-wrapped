@@ -43,6 +43,7 @@ Timezone: user's IANA zone. Year filter: chats whose `created_at` is in the year
 - `em_dashes_from_claude` — count of "—" in assistant text blocks
 - `youre_right` — whole-phrase "you're right" / "you are right" in assistant text blocks, optionally with one of absolutely|completely|totally|exactly|quite|so in between (straight or curly apostrophe, case ignored). Not in v0.
 - `absolutely_right` — the subset that said "absolutely". Not in v0.
+- Lite prompt only (no SQL): `platform` (which AI ran the prompt: claude, chatgpt, gemini or other; exact sources are always claude) and `great_question` ("great question" / "good question" from the AI, used on ChatGPT stories). Both are shareable.
 - The export has no model field on chats or messages, so a per-model breakdown isn't possible (only design chats carry `debugInfo.model`).
 - `night_share` — human messages 22:00–04:59 / all; `weekend_share`
 - `club` — argmax of normalized scores (`90_club.sql`); placeholders until Wall data exists

@@ -2,6 +2,7 @@
 // Everything stays in this browser. Pasted text is untrusted: size-capped, then validated.
 import { splitStats, type SplitStats } from "../engine/stats";
 import { isValidTimeZone } from "../engine/render";
+import { type Platform, platformFrom } from "../story/constants";
 import type { Source } from "../story/schema";
 
 export const MAX_PASTE_CHARS = 300_000;
@@ -9,6 +10,8 @@ export const MAX_PASTE_CHARS = 300_000;
 export interface Imported {
   split: SplitStats;
   source: Source;
+  /** Which AI the numbers are about. Exact sources read a Claude export. */
+  platform: Platform;
   tz: string;
   /** Text the lite prompt wrote (opener, predictions), offered as starting edits. */
   edits: { opener?: string; prediction?: string[] };
@@ -21,7 +24,7 @@ export function extractJson(text: string): unknown {
   if (text.length > MAX_PASTE_CHARS) throw new ImportError("That's too long to be the prompt's reply.");
   const start = text.indexOf("{");
   const end = text.lastIndexOf("}");
-  if (start < 0 || end <= start) throw new ImportError("No JSON found. Paste the code block Claude replied with.");
+  if (start < 0 || end <= start) throw new ImportError("No JSON found. Paste the code block your AI replied with.");
   try {
     return JSON.parse(text.slice(start, end + 1));
   } catch {
@@ -58,6 +61,7 @@ function estimatedRhythm(o: Record<string, unknown>) {
     retries: num(o.retries),
     youre_right: num(o.youre_right),
     absolutely_right: num(o.absolutely_right),
+    great_question: num(o.great_question),
     by_hour: spread(o.by_hour, Array.from({ length: 24 }, (_, h) => String(h)), total),
     by_weekday: spread(o.by_weekday, WEEKDAYS, total),
   };
@@ -86,6 +90,7 @@ export function parseImport(text: string): Imported {
   if (o.source === "lite-prompt") {
     const chats = num(o.chats ?? o.chats_estimate);
     if (chats === undefined) throw new ImportError("The lite JSON needs at least a number of chats.");
+    const platform = platformFrom(o.platform);
     const languages = Math.max(0, Math.min(20, Math.round(num(o.languages) ?? 0)));
     const shareable = {
       chats,
@@ -95,12 +100,14 @@ export function parseImport(text: string): Imported {
       projects_total: num(o.projects_total),
       night_share: num(o.night_share ?? o.night_share_estimate),
       club: o.club,
+      platform,
       languages_first_msg: Object.fromEntries(Array.from({ length: languages }, (_, i) => [`lang${i + 1}`, 1])),
       ...estimatedRhythm(o),
     };
     return {
       split: { shareable: { ...shareable, longest_chat_messages: null }, local: emptyLocal },
       source: "lite-prompt",
+      platform,
       tz,
       edits: {
         opener: typeof o.opener === "string" ? o.opener : undefined,
@@ -119,5 +126,5 @@ export function parseImport(text: string): Imported {
   if (split.shareable.longest_chat_messages === null) {
     split.shareable.longest_chat_messages = num(o.longest_chat_messages) ?? null;
   }
-  return { split, source: o.source === "full-prompt" ? "full-prompt" : "cli", tz, edits: {} };
+  return { split, source: o.source === "full-prompt" ? "full-prompt" : "cli", platform: "claude", tz, edits: {} };
 }

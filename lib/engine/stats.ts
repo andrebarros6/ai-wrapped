@@ -4,6 +4,9 @@ import { YEAR } from "./render";
 
 export type FullStats = Record<string, unknown>;
 
+/** Shareable fields that only the lite prompt fills: which AI it was, and ChatGPT's "Great question!". */
+export const PROMPT_ONLY_METRICS = ["great_question", "platform"] as const;
+
 export const SHAREABLE_METRICS = [
   "chats",
   "your_messages",
@@ -27,6 +30,7 @@ export const SHAREABLE_METRICS = [
   "em_dashes_from_claude",
   "youre_right",
   "absolutely_right",
+  ...PROMPT_ONLY_METRICS,
   "retries",
   "tool_calls",
   "web_searches",

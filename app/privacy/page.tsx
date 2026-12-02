@@ -69,6 +69,19 @@ export default function Privacy() {
         versions of public repositories, so only submit what you&apos;re happy to publish.
       </p>
 
+      <h2>Story counter</h2>
+      <p>
+        To show how many stories have been made, your browser sends one anonymous message the first time it makes a
+        story from each source and AI: <code>{'{"source":"lite-prompt","platform":"chatgpt"}'}</code> (sources:{" "}
+        <code>lite-prompt</code>, <code>claude-export</code>, <code>full-prompt</code>, <code>cli</code>; AIs:{" "}
+        <code>claude</code>, <code>chatgpt</code>, <code>gemini</code>, <code>other</code>). Nothing else: no
+        stats, no text, no cookies, no ID. We keep one total per source and one per AI, and show them on the home
+        page. To stop anyone inflating the number, the server turns your IP address into a salted
+        hash that changes every day and keeps that hash for 60 seconds, then deletes it; the address itself is
+        never stored or logged. The store is Upstash Redis, through Vercel. Anyone can read the code:{" "}
+        <a href={`${REPO_URL}/blob/main/lib/count/server.ts`}>lib/count/server.ts</a>.
+      </p>
+
       <h2>Analytics</h2>
       <p>
         We use Vercel Web Analytics to count page views. It uses no cookies and doesn&apos;t identify you: it
@@ -78,13 +91,15 @@ export default function Privacy() {
 
       <h2>Hosting</h2>
       <p>
-        The site is static files hosted by Vercel and served through barrosbuilds.com. Like any web host, Vercel
-        processes your IP address to deliver the pages. We don&apos;t receive or store server logs of our own.
+        The site is hosted by Vercel and served through barrosbuilds.com. Every page is a static file; the only
+        server code is the story counter above. Like any web host, Vercel processes your IP address to deliver the
+        pages. We don&apos;t keep server logs of our own.
       </p>
 
       <h2>Your rights</h2>
       <p>
-        We hold no personal data about you from this site, so there is nothing to access or delete beyond an
+        We hold no personal data about you from this site: the story counter keeps only totals, and the
+        hashed address behind it is deleted after 60 seconds. There is nothing to access or delete beyond an
         optional Wall entry (see above). There are no accounts. Questions:{" "}
         <a href={`${REPO_URL}/issues`}>GitHub issues</a> or <a href={MAIN_SITE_URL}>barrosbuilds.com</a>.
       </p>

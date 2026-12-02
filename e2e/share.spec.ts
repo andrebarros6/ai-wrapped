@@ -6,7 +6,7 @@ import JSZip from "jszip";
 
 import { encodeShare } from "../lib/share/codec";
 import { DEMO_EDITS, DEMO_STATS } from "../lib/story/demo";
-import { fixtureZips, golden, isLocal } from "./fixtures";
+import { fixtureZips, golden, isCounterPing, isLocal } from "./fixtures";
 
 
 /** Width and height from a PNG's IHDR chunk. */
@@ -29,16 +29,17 @@ async function ownStory(page: Page) {
 }
 
 test("downloads one card as a 1080×1350 PNG made in the browser", async ({ page }) => {
-  const requests: string[] = [];
-  page.on("request", (r) => requests.push(`${r.method()} ${r.url()}`));
+  const requests: { url: string; method: string; body: string | null }[] = [];
+  page.on("request", (r) => requests.push({ url: r.url(), method: r.method(), body: r.postData() }));
   await ownStory(page);
   const [download] = await Promise.all([page.waitForEvent("download"), page.getByTestId("download-card").click()]);
   expect(download.suggestedFilename()).toBe("ai-wrapped-2026-1-opener.png");
   const file = readFileSync((await download.path())!);
   expect(pngSize(file)).toEqual({ w: 1080, h: 1350 });
   expect(file.length).toBeGreaterThan(20_000);
-  expect(requests.filter((r) => !isLocal(r.split(" ")[1]))).toEqual([]);
-  expect(requests.filter((r) => !/^(GET|HEAD) /.test(r))).toEqual([]);
+  expect(requests.filter((r) => !isLocal(r.url))).toEqual([]);
+  // Only page loads, plus the anonymous counter's {"source":...} when the story was made.
+  expect(requests.filter((r) => !["GET", "HEAD"].includes(r.method) && !isCounterPing(r))).toEqual([]);
 });
 
 test("downloads all eight cards as a ZIP", async ({ page }) => {

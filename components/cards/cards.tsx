@@ -9,17 +9,17 @@ import {
   dayLabel,
   decimal,
   earliestHabit,
+  flatteryCard,
   fmt,
   hourLabel,
   peakHour,
   percent,
   plural,
-  rightVerdict,
   workHeadline,
   workTiles,
 } from "@/lib/story/derive";
 import { cleanTag, type StoryEdits } from "@/lib/story/edits";
-import { CLUBS, type CardStats } from "@/lib/story/schema";
+import { aiName, CLUBS, type CardStats } from "@/lib/story/schema";
 import type { CardTheme } from "@/lib/story/theme";
 
 import { AiClock } from "./AiClock";
@@ -36,6 +36,9 @@ export interface CardDef {
   key: string;
   label: string;
   cta: string;
+  /** Per-story label or call to action, when it depends on the stats (e.g. which AI). */
+  labelFor?: (s: CardStats) => string;
+  ctaFor?: (s: CardStats) => string;
   /** sql/metrics files behind this card's numbers ("show the query"). */
   sql: string[];
   variant?: "default" | "club";
@@ -107,6 +110,7 @@ export const CARDS: CardDef[] = [
     key: "work",
     label: "How you work",
     cta: "How do you use Claude?",
+    ctaFor: (s) => `How do you use ${aiName(s.platform)}?`,
     sql: ["10_volume.sql", "40_tools.sql", "70_surfaces.sql"],
     Body: ({ s, t }) => {
       const [a, b] = workHeadline(s);
@@ -250,39 +254,32 @@ export const CARDS: CardDef[] = [
     key: "youre-right",
     label: "You're right",
     cta: "Is your AI this agreeable?",
+    labelFor: (s) => flatteryCard(s).label,
+    ctaFor: (s) => flatteryCard(s).cta,
     sql: ["30_text.sql"],
     // Lite estimates fill it only when the reply included them.
-    available: (s) => s.source !== "lite-prompt" || s.youre_right + s.thanks > 0,
-    Body: ({ s, t }) => (
-      <>
-        <span style={mono(t, 30, { color: t.accent })}>{"“YOU'RE ABSOLUTELY RIGHT!”"}</span>
-        <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-          <span style={{ fontSize: 189, fontWeight: 800, lineHeight: 0.85, color: t.accent }}>
-            {fmt(s.youre_right)}
-          </span>
-          <span style={{ fontSize: 52, fontWeight: 800, lineHeight: 1.1 }}>
-            {plural(s.youre_right, "time", "times")} Claude said you were right
-          </span>
-          {s.youre_right > 0 && (
-            <span style={mono(t, 28, { opacity: 0.8, marginTop: 8 })}>
-              {s.absolutely_right === 0
-                ? "None of them “absolutely”."
-                : s.absolutely_right === s.youre_right
-                  ? "Every single one “absolutely”."
-                  : `Only ${fmt(s.absolutely_right)} “absolutely”.`}
+    available: (s) => s.source !== "lite-prompt" || s.youre_right + s.great_question + s.thanks > 0,
+    Body: ({ s, t }) => {
+      const f = flatteryCard(s);
+      return (
+        <>
+          <span style={mono(t, 30, { color: t.accent })}>{f.kicker}</span>
+          <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+            <span style={{ fontSize: 189, fontWeight: 800, lineHeight: 0.85, color: t.accent }}>{fmt(f.count)}</span>
+            <span style={{ fontSize: 52, fontWeight: 800, lineHeight: 1.1 }}>{f.line}</span>
+            {f.sub && <span style={mono(t, 28, { opacity: 0.8, marginTop: 8 })}>{f.sub}</span>}
+          </div>
+          <div style={{ height: 2, background: t.line }} />
+          <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+            <span style={{ fontSize: 189, fontWeight: 800, lineHeight: 0.85, color: t.fg }}>{fmt(s.thanks)}</span>
+            <span style={{ fontSize: 52, fontWeight: 800, lineHeight: 1.1 }}>
+              {plural(s.thanks, "time", "times")} you said thanks
             </span>
-          )}
-        </div>
-        <div style={{ height: 2, background: t.line }} />
-        <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-          <span style={{ fontSize: 189, fontWeight: 800, lineHeight: 0.85, color: t.fg }}>{fmt(s.thanks)}</span>
-          <span style={{ fontSize: 52, fontWeight: 800, lineHeight: 1.1 }}>
-            {plural(s.thanks, "time", "times")} you said thanks
-          </span>
-        </div>
-        <span style={mono(t, 28, { opacity: 0.8 })}>{rightVerdict(s.youre_right, s.thanks)}</span>
-      </>
-    ),
+          </div>
+          <span style={mono(t, 28, { opacity: 0.8 })}>{f.verdict}</span>
+        </>
+      );
+    },
   },
   {
     key: "prediction",
@@ -311,6 +308,9 @@ export const CARDS: CardDef[] = [
   },
 ];
 
+export const cardLabel = (def: CardDef, s: CardStats): string => def.labelFor?.(s) ?? def.label;
+export const cardCta = (def: CardDef, s: CardStats): string => def.ctaFor?.(s) ?? def.cta;
+
 /** The cards this person's stats can fill, in order. */
 export function deckFor(s: CardStats): CardDef[] {
   return CARDS.filter((c) => c.available?.(s) ?? true);
@@ -324,8 +324,8 @@ export function StoryCard({ def, n, total, ...p }: CardProps & { def: CardDef; n
       n={n}
       total={total}
       estimated={p.s.source === "lite-prompt"}
-      label={def.label}
-      cta={def.cta}
+      label={cardLabel(def, p.s)}
+      cta={cardCta(def, p.s)}
       tag={cleanTag(p.e.tag)}
       t={p.t}
       variant={def.variant}

@@ -129,7 +129,7 @@ CDP throttling slows the main thread more than DuckDB's worker, so expect real p
 - Fixed while testing: arrow keys ignored after clicking a control; tag separators couldn't be typed.
 
 - `components/cards/Card01…08` take `(stats, theme, n)` and lay out at a fixed 1080×1350 in SVG and HTML with inline styles. They are scaled to fit the viewport.
-  - Themes come from `lib/theme.ts`: brand "Ember" (default) and dark (lime + violet).
+  - Themes come from `lib/theme.ts`: "Terracotta" (default) and "Cyberlime" (lime + violet).
   - A shared `CardFrame` holds the progress bar, the "n/8" label, the CTA question, and "Get yours → barrosbuilds.com/wrapped · #tag".
   - `AiClock` is a radial SVG ported from `design/story-brand/06-ai-clock.dc.html`.
 - `lib/story/derive.ts` (pure, unit-tested): clock archetype, busiest weekday, earliest habit, club role and rule text, verdict lines, and template opener and prediction.
@@ -183,7 +183,7 @@ CDP throttling slows the main thread more than DuckDB's worker, so expect real p
 
 Analytics now uses Vercel's standard insights path, so `/wrapped` views count in the main site's dashboard. The script loads (200); the beacon itself can't be seen from automated browsers.
 - Vercel project `ai-wrapped` (team andres-projects), production at https://ai-wrapped-tau.vercel.app/wrapped, deployed with `vercel deploy --prod` from the CLI. Git auto-deploys need the Vercel GitHub app to be given access to this repo.
-- `vercel.json`: a CSP with `connect-src 'self'` (the browser blocks sending data to any other site; a test proves it), nosniff, no-referrer, a strict Permissions-Policy and `frame-ancestors 'none'`. DuckDB is served from `/duckdb/<version>/` with an immutable cache. The local test server applies the same headers, so all browser tests run under the production policy.
+- Security headers (in `next.config.ts` since 2026-12-02, previously `vercel.json`): a CSP with `connect-src 'self'` (the browser blocks sending data to any other site; a test proves it), nosniff, no-referrer, a strict Permissions-Policy and `frame-ancestors 'none'`. DuckDB is served from `/duckdb/<version>/` with an immutable cache. The local test server applies the same headers, so all browser tests run under the production policy.
 - Smoke test against production passes (`npm run test:live`): real stats equal the golden files, story, 1080×1350 PNG, and all 58 requests go to the site's own origin.
 - Main site: PR andrebarros6/barrosbuilds#2 adds the `/wrapped` rewrites. Tested locally through `next dev`: the full flow works with 62 requests, all to the main site's origin, and the main site's 46 tests pass. The Vercel preview built.
 - Performance: landing JS cut from 604 KB to 497 KB raw. Blocking time on first load at 4× CPU went from about 710 ms to about 270 ms, and repeat visits are 0. Local Lighthouse, mobile: accessibility 100, best practices 96–100, SEO 100. Performance is unreliable on this machine (59–83, depending on its CPU benchmark). **Still to do: a PageSpeed Insights run** (the API quota was exhausted).

@@ -120,3 +120,21 @@ describe("parseImport", () => {
     expect(parseImport(JSON.stringify({ ...LITE, tz: "Mars/Base'; --" })).tz).toBe("UTC");
   });
 });
+
+describe("which AI", () => {
+  const lite = (platform: unknown) =>
+    parseImport(JSON.stringify({ source: "lite-prompt", chats: 10, platform, great_question: 7 }));
+
+  it("reads the lite prompt's platform, and exact numbers are always Claude", () => {
+    expect(lite("ChatGPT").platform).toBe("chatgpt");
+    expect(lite("ChatGPT").split.shareable.platform).toBe("chatgpt");
+    expect(lite("ChatGPT").split.shareable.great_question).toBe(7);
+    expect(lite("Claude Opus").platform).toBe("claude");
+    expect(lite("Gemini").platform).toBe("gemini");
+    expect(lite("Le Chat").platform).toBe("other");
+    expect(lite("which AI you are: Claude, ChatGPT, Gemini...").platform).toBe("other"); // left unfilled
+    expect(lite(42).platform).toBe("other");
+    const cli = { version: 1, source: "cli", ...golden("edge-cases", "UTC") };
+    expect(parseImport(JSON.stringify({ ...cli, platform: "chatgpt" })).platform).toBe("claude");
+  });
+});

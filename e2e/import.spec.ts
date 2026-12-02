@@ -1,7 +1,7 @@
 // The prompt kit: paste JSON from your own Claude (or the CLI) and get the same story.
 import { expect, type Page, test } from "@playwright/test";
 
-import { golden } from "./fixtures";
+import { golden, isCounterPing } from "./fixtures";
 
 const LITE = {
   version: 1,
@@ -79,7 +79,7 @@ test("lite JSON without the rhythm estimates gives five estimated cards and uses
   await expect(page.getByTestId("card-counter")).toHaveText("1 / 5");
   await expect(page.getByTestId("story-card")).toContainText("AI WRAPPED 2026 · ESTIMATED");
   await expect(page.getByTestId("rough-banner")).toContainText("ROUGH ESTIMATE");
-  await expect(page.getByTestId("rough-banner").getByRole("link")).toHaveAttribute("href", "/wrapped");
+  await expect(page.getByTestId("rough-banner").getByRole("link")).toHaveAttribute("href", "/wrapped#exact");
   await expect(page.getByTestId("story-card")).toContainText(LITE.opener);
   await page.keyboard.press("End");
   await expect(page.getByTestId("story-card")).toContainText("Sleep a bit more.");
@@ -125,4 +125,49 @@ test("the landing page links to the prompt kit", async ({ page }) => {
   await page.goto("./");
   await page.getByRole("link", { name: "Open the prompt kit →" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Do it in your own Claude.");
+});
+
+test("the landing page leads with the 30-second prompt and points to the exact path", async ({ page }) => {
+  const sent: { url: string; method: string; body: string | null }[] = [];
+  page.on("request", (r) => sent.push({ url: r.url(), method: r.method(), body: r.postData() }));
+  await page.goto("./");
+  await expect(page.getByTestId("kit-full")).toHaveCount(0); // only the quick prompt up top
+  await expect(page.getByTestId("exact-pointer").getByRole("link", { name: /Claude export/ })).toHaveAttribute("href", "#exact");
+  await page.getByTestId("import-input").fill(JSON.stringify(LITE));
+  await page.getByTestId("import-submit").click();
+  await expect(page.getByTestId("rough-banner")).toBeVisible();
+  // The only thing sent anywhere: the anonymous counter's source, nothing else.
+  const posts = sent.filter((r) => r.method !== "GET" && r.method !== "HEAD");
+  expect(posts.map((r) => r.body)).toEqual([`{"source":"lite-prompt","platform":"claude"}`]);
+  expect(posts.every(isCounterPing)).toBe(true);
+});
+
+test("the story count shows once it's worth showing", async ({ page }) => {
+  await page.route("**/wrapped/api/count", (r) => r.fulfill({ json: { total: 1234 } }));
+  await page.goto("./");
+  await expect(page.getByTestId("story-count")).toHaveText("1,234 stories made so far");
+  await page.unroute("**/wrapped/api/count");
+  await page.route("**/wrapped/api/count", (r) => r.fulfill({ json: { total: 3 } }));
+  await page.reload();
+  await expect(page.locator("[data-testid=story-count]")).toHaveCount(0);
+});
+
+test("a ChatGPT user gets ChatGPT's cards, and the counter hears only 'lite-prompt, chatgpt'", async ({ page }) => {
+  const sent: { url: string; method: string; body: string | null }[] = [];
+  page.on("request", (r) => sent.push({ url: r.url(), method: r.method(), body: r.postData() }));
+  const gpt = { ...LITE, platform: "ChatGPT", great_question: 41, youre_right: 9, thanks: 12 };
+  await page.goto("./");
+  await page.getByTestId("import-input").fill(JSON.stringify(gpt));
+  await page.getByTestId("import-submit").click();
+  await expect(page.getByTestId("rough-banner")).toContainText("ChatGPT guessed these");
+  await expect(page.getByTestId("rough-banner")).toContainText("Exact numbers need a Claude export for now.");
+  await page.getByTestId("play-pause").click();
+  for (let i = 0; i < 8; i++) {
+    if ((await page.getByTestId("story-card").getAttribute("aria-label"))?.includes("Great question")) break;
+    await page.keyboard.press("ArrowRight");
+  }
+  await expect(page.getByTestId("story-card")).toContainText("“GREAT QUESTION!”");
+  await expect(page.getByTestId("story-card")).toContainText("times ChatGPT called your question great");
+  const posts = sent.filter((r) => r.method !== "GET" && r.method !== "HEAD");
+  expect(posts.map((r) => r.body)).toEqual([`{"source":"lite-prompt","platform":"chatgpt"}`]);
 });

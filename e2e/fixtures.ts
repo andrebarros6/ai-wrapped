@@ -57,6 +57,15 @@ export function golden(fixture: string, tz: string): Record<string, unknown> {
 }
 
 /** Same-origin URLs, including in-memory blob: URLs (WebKit reports reading a dropped file as one). */
+/** The one request with a body the site may send: the anonymous story counter, carrying only the source. */
+export function isCounterPing(r: { url: string; method: string; body: string | null }): boolean {
+  return (
+    r.method === "POST" &&
+    new URL(r.url).pathname === "/wrapped/api/count" &&
+    /^\{"source":"(claude-export|full-prompt|cli|lite-prompt)","platform":"(claude|chatgpt|gemini|other)"\}$/.test(r.body ?? "")
+  );
+}
+
 export function isLocal(url: string, origin = "http://127.0.0.1:4317"): boolean {
   return url.startsWith(origin) || url.startsWith(`blob:${origin}/`);
 }

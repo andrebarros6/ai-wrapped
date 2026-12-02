@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
+import { countStory } from "@/lib/count/client";
 import { saveSession } from "@/lib/engine/session";
 import { ImportError, parseImport } from "@/lib/import/parse";
 import { FULL_PROMPT, LITE_PROMPT } from "@/lib/prompts.generated";
@@ -10,7 +11,7 @@ import { REPO_URL } from "@/lib/site";
 import { clearEdits, sanitizeEdits, saveEdits } from "@/lib/story/edits";
 import { toCardStats } from "@/lib/story/schema";
 
-type Kit = "full" | "lite";
+export type Kit = "full" | "lite";
 
 const KITS: Record<Kit, { title: string; blurb: string; steps: string[]; prompt: string; file: string }> = {
   full: {
@@ -27,16 +28,17 @@ const KITS: Record<Kit, { title: string; blurb: string; steps: string[]; prompt:
   lite: {
     title: "Rough · 30 seconds",
     blurb:
-      "No export. Claude or ChatGPT guesses your year from the chats it can search. It can't see chats inside Projects, regenerated replies or tool use, so expect numbers well off (often 30–60% low) and the wrong peak hour. Your cards will say ESTIMATED. For your real numbers, use Exact.",
-    steps: ["Turn on chat-history search (memory) in Claude or ChatGPT.", "Paste the prompt in a new chat."],
+      "No export needed. Claude, ChatGPT or any AI with chat history estimates your year from the chats it can search. It can't see chats inside Projects, regenerated replies or tool use, so the numbers run low (often 30–60%) and your cards say ESTIMATED.",
+    steps: ["Turn on chat-history search (memory) in your AI.", "Paste the prompt in a new chat."],
     prompt: LITE_PROMPT,
     file: "lite.md",
   },
 };
 
-export function ImportPanel() {
+/** The prompt kit: copy a prompt, paste the reply. `kits` sets which are offered, the first by default. */
+export function ImportPanel({ kits = ["lite", "full"] }: { kits?: Kit[] }) {
   const router = useRouter();
-  const [kit, setKit] = useState<Kit>("full");
+  const [kit, setKit] = useState<Kit>(kits[0]);
   const [text, setText] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
@@ -51,6 +53,7 @@ export function ImportPanel() {
         const stats = toCardStats({ ...imported.split.shareable, source: imported.source });
         saveEdits(sanitizeEdits(imported.edits, stats));
       }
+      countStory(imported.source, imported.platform);
       router.push("/story");
     } catch (err) {
       setError(err instanceof ImportError ? err.message : "Something went wrong reading that JSON.");
@@ -60,8 +63,9 @@ export function ImportPanel() {
   return (
     <div className="flex flex-col gap-10">
       <section className="flex flex-col gap-4">
+        {kits.length > 1 && (
         <div className="flex gap-2 font-mono text-sm">
-          {(Object.keys(KITS) as Kit[]).map((id) => (
+          {kits.map((id) => (
             <button
               key={id}
               type="button"
@@ -77,12 +81,13 @@ export function ImportPanel() {
             </button>
           ))}
         </div>
+        )}
         <p className="text-cream/85">{k.blurb}</p>
         <ol className="flex list-decimal flex-col gap-1 pl-5 text-sm text-cream/80">
           {k.steps.map((s) => (
             <li key={s}>{s}</li>
           ))}
-          <li>Copy the JSON Claude replies with and paste it below.</li>
+          <li>Copy the JSON it replies with and paste it below.</li>
         </ol>
         <div className="flex flex-wrap items-center gap-3">
           <button
@@ -117,7 +122,7 @@ export function ImportPanel() {
 
       <section className="flex flex-col gap-3">
         <label htmlFor="import-json" className="font-display text-2xl font-bold">
-          Paste Claude&apos;s reply
+          Paste the reply
         </label>
         <textarea
           id="import-json"
@@ -128,7 +133,7 @@ export function ImportPanel() {
             setError(null);
           }}
           rows={8}
-          placeholder='{ "version": 1, "source": "full-prompt", ... }'
+          placeholder={`{ "version": 1, "source": "${kit}-prompt", ... }`}
           className="w-full rounded-xl border border-line bg-panel p-4 font-mono text-xs text-cream"
         />
         <div className="flex flex-wrap items-center gap-4">

@@ -1,19 +1,20 @@
 # AI Wrapped — Product spec
 
 ## Why
-Reach and portfolio play for BarrosBuilds. OpenAI shipped "Your Year with ChatGPT" (Dec 2025) for ChatGPT only. Our angle: **independent, Claude-first (ChatGPT next), open source, privacy-first, and built to compare with friends and teams.** Launch target: first week of December, before the official recaps.
+Reach and portfolio play for BarrosBuilds. OpenAI shipped "Your Year with ChatGPT" (Dec 2025) for ChatGPT only. Our angle: **independent, works with any AI (exact numbers for Claude, ChatGPT exports next), open source, privacy-first, and built to compare with friends and teams.** Since 2026-12-02 the landing page says "Your AI year, wrapped." and leads with the lite prompt, which runs in Claude, ChatGPT or any AI with chat history; cards name the AI the reply came from (`platform`). Launch target: first week of December, before the official recaps.
 
 Second goal: a credible **data-engineering + visualisation** piece — a local-first analytics pipeline (DuckDB in the browser, shared SQL with a Python CLI) rather than a thin UI.
 
 ## Principles
-- **Your data never leaves your device; ours doesn't exist.** No backend, no database, no accounts.
-- **Little to run in production.** Static site + GitHub. Nothing to patch, scale or breach.
+- **Your data never leaves your device.** No accounts; nothing about your chats or stats is stored anywhere.
+- **Little to run in production.** Static pages + GitHub, plus one tiny anonymous story counter (totals only) for social proof.
 - **Transparent numbers.** Every card can show the SQL that produced it.
 
 ## Three ways in
 | Way | Effort | Accuracy | How |
 |---|---|---|---|
-| **Site** (main path) | ~5 min | Exact | Request the data export in Claude settings → drop the ZIPs at barrosbuilds.com/wrapped → DuckDB-WASM computes everything in the browser. No upload, no account. |
+| **Site: quick** (default, since 2026-12-02) | 30 s | Estimates | The landing page leads with the lite prompt: copy it into Claude, paste the reply. Cards say ESTIMATED, and the page points to the export for exact numbers. |
+| **Site: exact** | ~5 min | Exact | Request the data export in Claude settings → drop the ZIPs at barrosbuilds.com/wrapped → DuckDB-WASM computes everything in the browser. No upload, no account. |
 | **Prompt kit** | 1–5 min | Exact (`full.md`) or estimates (`lite.md`) | Run a prompt in your own Claude account. `full.md`: attach the export ZIPs, Claude computes the stats in its sandbox. `lite.md`: no export, uses chat-history search. Paste the JSON at `/import` → same cards. |
 | **CLI** | dev | Exact | `python scripts/wrapped.py <export-folder> <timezone>` — same SQL as the site. The GitHub-star magnet. |
 
@@ -26,7 +27,7 @@ Which ZIPs to drop: `conversations`, `projects`, `design_chats`, `claude_code_cl
 4. **Chattiest day** — date, messages, number of topics, one user-chosen safe example; vs average day.
 5. **AI Club** — one of six clubs (Researchers, Builders, Coders, Night Shift, Polyglots, Talkers) with the rule shown on the card. Thresholds are v1 placeholders, recalibrated from the open Wall dataset.
 6. **AI Clock** — radial chart of messages by hour; archetype from peak hour (e.g. Early Bird, Afternoon Operator, Night Shift); busiest weekday; % after 10pm.
-7. **You're right** — "You're absolutely right!": how often Claude told you you were right (and how many were "absolutely") vs your thank-yous. Replaced "Try again" (retries) on 2026-12-02; retries are still computed, shared and in the Wall dataset.
+7. **The AI's signature compliment** — ChatGPT stories count "Great question!" (`great_question`, lite prompt only); all others use "You're absolutely right!": how often the AI told you you were right (and how many were "absolutely") vs your thank-yous. Replaced "Try again" (retries) on 2026-12-02; retries are still computed, shared and in the Wall dataset.
 8. **2027 prediction** — playful, templated or user-edited; "come back next December".
 
 Spare cards (theme packs later): em-dashes Claude sent you, words you wrote vs Claude (in novels), one-shot chats, longest break, weekday warrior. Stretch: `/explore` with a calendar heatmap, tool mix by month, chat-length distribution.
@@ -49,11 +50,12 @@ Every card: progress bar, "AI WRAPPED 2026 · n/8", one hero number, a compariso
 - Wall entries contain only stats JSON + display name + tag, and exist only if the user opens a PR. Removal: a PR deleting the file, or an issue André acts on.
 - Title-derived text is opt-in and editable; filter out health, money, legal, family, job-rejection and people's names before suggesting anything.
 - Analytics: cookieless Vercel page views only. No custom events.
+- Story counter: the browser sends `{"source": ...}` once per source when a story is made; the server keeps totals per source in Upstash Redis and shows "N stories made so far" from 25 up. IPs are only used as a salted, daily-rotating hash with a 60-second lifetime, to throttle inflation.
 - No accounts exist, so there is nothing to delete beyond optional wall entries.
 
 ## Infra
-- Static Next.js export on Vercel, `basePath: '/wrapped'`, served at `https://www.barrosbuilds.com/wrapped` via a rewrite in the main site (`andrebarros6/barrosbuilds`, `homepage/next.config.ts`).
+- Next.js on Vercel (pages prerendered static; one route, `/wrapped/api/count`), `basePath: '/wrapped'`, served at `https://www.barrosbuilds.com/wrapped` via a rewrite in the main site (`andrebarros6/barrosbuilds`, `homepage/next.config.ts`).
 - GitHub Actions: `guard-private-data`, CI (lint/typecheck/tests/parity), `validate-wall`, `build-wall`.
 
 ## Out of scope
-Any backend or database, accounts, paid tiers, server-rendered OG images, analytics events, storing exports. ChatGPT loader is v1.1 (community PR welcome).
+Any backend beyond the anonymous counter, any database of people or stats, accounts, paid tiers, server-rendered OG images, analytics events, storing exports. ChatGPT loader is v1.1 (community PR welcome).

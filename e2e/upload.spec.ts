@@ -3,7 +3,7 @@
 import { expect, type Page, test } from "@playwright/test";
 
 import { splitStats } from "../lib/engine/stats";
-import { decoyZips, FIXTURES, fixtureZips, golden, isLocal, SENTINEL, TIMEZONES, type ZipFile } from "./fixtures";
+import { decoyZips, FIXTURES, fixtureZips, golden, isCounterPing, isLocal, SENTINEL, TIMEZONES, type ZipFile } from "./fixtures";
 
 
 function trackRequests(page: Page): { url: string; method: string; body: string | null }[] {
@@ -49,9 +49,12 @@ for (const fixture of FIXTURES) {
 
       expect(await sessionStats(page)).toEqual(expected(fixture, tz));
 
-      // Privacy: only GET/HEAD (page loads, prefetch) to our own origin; nothing sent with a body.
+      // Privacy: only GET/HEAD (page loads, prefetch) to our own origin. The one exception is the
+      // anonymous counter's {"source":"claude-export"}, at most once: no stats, no text.
       expect(requests.filter((r) => !isLocal(r.url))).toEqual([]);
-      expect(requests.filter((r) => !["GET", "HEAD"].includes(r.method) || r.body)).toEqual([]);
+      const sent = requests.filter((r) => !["GET", "HEAD"].includes(r.method) || r.body);
+      expect(sent.filter((r) => !isCounterPing(r))).toEqual([]);
+      expect(sent.length).toBeLessThanOrEqual(1);
     });
   }
 }
