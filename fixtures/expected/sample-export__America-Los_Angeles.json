@@ -63,6 +63,8 @@
  "thinking_blocks": 0,
  "thanks": 32,
  "em_dashes_from_claude": 268,
+ "youre_right": 0,
+ "absolutely_right": 0,
  "retries": 0,
  "tool_calls": 75,
  "web_searches": 29,

@@ -46,6 +46,13 @@ def test_retries_count_edits_and_regenerations(edge: dict[str, Any]) -> None:
     assert edge["retries"] == 3  # 2 regenerations + 1 edit
 
 
+def test_youre_right_counts_whole_phrases_in_claudes_replies(edge: dict[str, Any]) -> None:
+    # Counted: "YOU'RE ABSOLUTELY RIGHT", "You’re right" (curly), "you're right" right after it,
+    # "You are so right". Not counted: "Youre right", "Ayou're right", "righteous", "rightly".
+    assert edge["youre_right"] == 4
+    assert edge["absolutely_right"] == 1
+
+
 def test_timezone_moves_chats_across_the_year() -> None:
     utc = wrapped.compute(fixture_dir("edge-cases"), "UTC")
     akl = wrapped.compute(fixture_dir("edge-cases"), "Pacific/Auckland")

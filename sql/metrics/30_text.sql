@@ -7,6 +7,10 @@
 --   em_dashes_from_claude      "—" in Claude's text blocks
 --   retries                    sibling branches: for each (chat, parent, sender) with k>1 children, add k−1
 --                              (edits + regenerations)
+--   youre_right                Claude telling you "you're right" / "you are right", optionally with one of
+--                              absolutely|completely|totally|exactly|quite|so in between, as whole words
+--                              in its text blocks (straight or curly apostrophe; case ignored). (Not in v0.)
+--   absolutely_right           the ones that said "absolutely": the meme. (Not in v0.)
 -- Characters are Unicode code points (DuckDB length() = Python len()).
 WITH
 chars AS (
@@ -35,6 +39,9 @@ SELECT json_object(
     'thanks',                (SELECT n FROM thanks),
     'em_dashes_from_claude', (SELECT coalesce(sum(emdash_count), 0) FROM blocks
                                  WHERE block_type = 'text' AND sender IS DISTINCT FROM 'human'),
+    'youre_right',           (SELECT coalesce(sum(len(right_hits)), 0) FROM blocks),
+    'absolutely_right',      (SELECT coalesce(sum(len(list_filter(right_hits, lambda x: x = 'absolutely'))), 0)
+                                 FROM blocks),
     'retries', (
         SELECT coalesce(sum(k - 1), 0)
         FROM (SELECT count(*) AS k FROM messages GROUP BY chat_uuid, parent_uuid, sender)

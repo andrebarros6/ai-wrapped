@@ -25,6 +25,8 @@ export const SHAREABLE_METRICS = [
   "thinking_blocks",
   "thanks",
   "em_dashes_from_claude",
+  "youre_right",
+  "absolutely_right",
   "retries",
   "tool_calls",
   "web_searches",

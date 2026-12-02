@@ -70,6 +70,10 @@ STOP_LANG = {
 }
 AGENT_TOOLS = {"Bash", "Write", "Edit", "Read", "SendUserFile", "Artifact", "TaskCreate"}
 THANKS = re.compile(r"\b(thanks|thank you|obrigad[oa]|merci|gracias|danke)\b")
+# Claude telling you "you're (absolutely) right", whole words (same rule as sql/metrics/30_text.sql).
+RIGHT = re.compile(
+    r"(?<!\w)you(?:['’]re| are)(?: (absolutely|completely|totally|exactly|quite|so))? right(?!\w)"
+)
 
 
 def find_zips(dirs):
@@ -123,6 +127,7 @@ def compute(conv, projects, design, artifacts, runs, tz_name):
     days, tools, langs = set(), collections.Counter(), collections.Counter()
     day, daytopics, kids = collections.Counter(), collections.defaultdict(set), collections.Counter()
     hmsg = amsg = hchars = achars = tchars = thinking = attach = thanks = em = oneshot = 0
+    right = absolutely = 0
     lens = []
     for c in conv:
         n, first, hm = 0, None, 0
@@ -150,6 +155,9 @@ def compute(conv, projects, design, artifacts, runs, tz_name):
                 if b["type"] == "text" and m["sender"] != "human":
                     achars += len(b.get("text") or "")
                     em += (b.get("text") or "").count("\u2014")
+                    hits = RIGHT.findall((b.get("text") or "").lower())
+                    right += len(hits)
+                    absolutely += hits.count("absolutely")
                 elif b["type"] == "thinking":
                     thinking += 1
                     tchars += len(b.get("thinking") or "")
@@ -221,6 +229,8 @@ def compute(conv, projects, design, artifacts, runs, tz_name):
     out["retries"] = sum(v - 1 for v in kids.values() if v > 1)
     out["thanks"] = thanks
     out["em_dashes_from_claude"] = em
+    out["youre_right"] = right
+    out["absolutely_right"] = absolutely
     out["one_shot_chats"] = oneshot
     night = sum(v for h, v in hours.items() if h >= 22 or h < 5)
     out["night_share"] = round(night / max(1, hmsg), 3)

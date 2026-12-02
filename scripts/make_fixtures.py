@@ -254,7 +254,14 @@ def conversations() -> list[dict[str, Any]]:
             )
         )
 
-    # Streak of 3 consecutive days, weekend messages.
+    # Streak of 3 consecutive days, weekend messages. Claude's replies also test "you're right":
+    # 08 → 3 (1 absolutely; upper case, curly apostrophe, back to back), 09 → 1 ("so"),
+    # 10 → 0 (no apostrophe, glued to a word, "righteous", "rightly").
+    replies = {
+        "08": "YOU'RE ABSOLUTELY RIGHT. You’re right, you're right! Here's a plan.",
+        "09": "You are so right. Here's a plan.",
+        "10": "Youre right? Ayou're right. If you're righteous, you're rightly worried. Here's a plan.",
+    }
     for d in ("08", "09", "10"):  # Sat 8, Sun 9, Mon 10 Aug 2026
         c.append(
             chat(
@@ -262,7 +269,7 @@ def conversations() -> list[dict[str, Any]]:
                 f"2026-08-{d}T08:00:00Z",
                 [
                     msg("human", f"2026-08-{d}T08:00:00Z", "plan my day with focus blocks"),
-                    msg("assistant", f"2026-08-{d}T08:01:00Z", "Here's a plan."),
+                    msg("assistant", f"2026-08-{d}T08:01:00Z", replies[d]),
                 ],
             )
         )

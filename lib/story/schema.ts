@@ -34,6 +34,8 @@ export const CardStatsSchema = z.object({
   thanks: count,
   retries: count,
   em_dashes_from_claude: count,
+  youre_right: count,
+  absolutely_right: count,
   tool_calls: count,
   web_searches: count,
   code_runs: count,

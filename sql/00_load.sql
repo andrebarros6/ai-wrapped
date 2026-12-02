@@ -92,7 +92,15 @@ SELECT
     b."name" AS tool_name,
     length(coalesce(b."text", '')) AS text_len,
     length(coalesce(b."text", '')) - length(replace(coalesce(b."text", ''), '—', '')) AS emdash_count,
-    length(coalesce(b.thinking, '')) AS thinking_len
+    length(coalesce(b.thinking, '')) AS thinking_len,
+    -- "You're (absolutely) right" in Claude's text blocks: one list item per match, holding the
+    -- adverb ("absolutely", "so", ...) or NULL. Whole words via the doubled-separator trick
+    -- (see 30_text.sql), so "you're right, you're right" counts twice and "rightly" never counts.
+    CASE WHEN b."type" = 'text' AND sender IS DISTINCT FROM 'human' THEN regexp_extract_all(
+        regexp_replace(lower(coalesce(b."text", '')), '([^\pL\pN_])', '\1\1', 'g'),
+        '(?:^|[^\pL\pN_])you(?:[''’][''’]re|  are)(?:  (absolutely|completely|totally|exactly|quite|so))?  right(?:$|[^\pL\pN_])',
+        1
+    ) ELSE [] END AS right_hits
 FROM (
     SELECT chat_idx, chat_uuid, msg_idx, sender,
            unnest(content) AS b,
