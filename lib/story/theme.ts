@@ -1,4 +1,5 @@
-// Card themes, taken from design/story-brand (default) and design/story-dark.
+// Card themes, taken from design/story-brand (default, "Ember") and design/story-dark.
+// Each has two accents: one for numbers and the clock's peak, a second for the clock's hours and links.
 export type ThemeName = "brand" | "dark";
 
 export interface CardTheme {
@@ -20,7 +21,7 @@ export interface CardTheme {
 export const THEMES: Record<ThemeName, CardTheme> = {
   brand: {
     name: "brand",
-    label: "Outono Quente",
+    label: "Ember",
     bg: "#1C1A17",
     fg: "#E8DCC8",
     accent: "#D4882B",
@@ -39,11 +40,11 @@ export const THEMES: Record<ThemeName, CardTheme> = {
     bg: "#0E0F13",
     fg: "#F4F4F0",
     accent: "#C6F432",
-    link: "#C6F432",
+    link: "#B8A4FF", // second accent, like terracotta in the brand theme
     line: "#3A3C35",
     muted: "#9A9C93",
     soft: "#C9CCBF",
-    clock: { base: "#9DBF2A", night: "#5B6B2A", peak: "#C6F432" },
+    clock: { base: "#9B83F5", night: "#4A3F7A", peak: "#C6F432" }, // violet hours, lime peak
     club: { bg: "#C6F432", fg: "#0E0F13", pillBorder: "rgba(14,15,19,0.3)" },
     display: "var(--font-bricolage), 'Bricolage Grotesque', sans-serif",
     mono: "var(--font-jetbrains), 'JetBrains Mono', monospace",

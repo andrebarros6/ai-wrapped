@@ -50,8 +50,8 @@ ZIPs ─► JSZip (browser, Web Worker) ─► DuckDB-WASM tables: chats, messag
 8. **Deploy + launch**: main-site rewrite, `test-app` pass, README polish, repo public
 
 ## Design references
-- `design/story-brand/` — **default theme** (Barros Builds "Outono Quente": bg `#1C1A17`, cream `#E8DCC8`, amber `#D4882B` for numbers, terracotta `#C4593A`/`#E07A57` for accents and links; Syne display, DM Sans body, DM Mono labels).
-- `design/story-dark/` — alternate theme (near-black `#0E0F13`, lime `#C6F432`; Bricolage Grotesque + JetBrains Mono). Ship as a theme toggle.
+- `design/story-brand/` — **default theme** (Barros Builds "Ember", formerly "Outono Quente": bg `#1C1A17`, cream `#E8DCC8`, amber `#D4882B` for numbers, terracotta `#C4593A`/`#E07A57` for accents and links; Syne display, DM Sans body, DM Mono labels).
+- `design/story-dark/` — alternate theme (near-black `#0E0F13`, lime `#C6F432` for numbers and the clock peak, violet `#9B83F5`/`#B8A4FF` for clock hours and links; Bricolage Grotesque + JetBrains Mono). Ship as a theme toggle.
 - `design/early/` — earlier explorations; the AI Clock is the strongest single card.
 - Files are `.dc.html` design components from Claude's design canvas: plain HTML with inline styles plus a `<script src="./support.js">` you can ignore. Treat them as pixel references: rebuild each as a React component taking `WrappedStats` as props. Numbers in them are André's real 2026 stats; use them as the demo data. Their footer line still says the old subdomain — use `barrosbuilds.com/wrapped`.
 

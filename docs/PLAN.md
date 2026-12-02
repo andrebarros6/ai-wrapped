@@ -129,7 +129,7 @@ CDP throttling slows the main thread more than DuckDB's worker, so expect real p
 - Fixed while testing: arrow keys ignored after clicking a control; tag separators couldn't be typed.
 
 - `components/cards/Card01…08` take `(stats, theme, n)` and lay out at a fixed 1080×1350 in SVG and HTML with inline styles. They are scaled to fit the viewport.
-  - Themes come from `lib/theme.ts`: brand "Outono Quente" (default) and dark.
+  - Themes come from `lib/theme.ts`: brand "Ember" (default) and dark (lime + violet).
   - A shared `CardFrame` holds the progress bar, the "n/8" label, the CTA question, and "Get yours → barrosbuilds.com/wrapped · #tag".
   - `AiClock` is a radial SVG ported from `design/story-brand/06-ai-clock.dc.html`.
 - `lib/story/derive.ts` (pure, unit-tested): clock archetype, busiest weekday, earliest habit, club role and rule text, verdict lines, and template opener and prediction.
