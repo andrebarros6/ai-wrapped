@@ -194,18 +194,32 @@ export function SharePanel({ stats, edits, deck, index }: Props) {
             </Btn>
           ) : (
             !ready.saved && (
-              <Btn
-                testId="instagram-share"
-                disabled={!!busy}
-                onClick={() => {
-                  copySiteLink();
-                  return run("share-stories", async () => {
-                    await navigator.share({ files: ready.files });
-                  });
-                }}
-              >
-                Share to Instagram →
-              </Btn>
+              // Two shares, not one: Instagram leaves the share sheet when handed 9 images (iPhone).
+              <>
+                <Btn
+                  testId="instagram-share-cover"
+                  disabled={!!busy}
+                  onClick={() => {
+                    copySiteLink();
+                    return run("share-stories", async () => {
+                      await navigator.share({ files: ready.files.slice(0, 1) });
+                    });
+                  }}
+                >
+                  1. Share the cover →
+                </Btn>
+                <Btn
+                  testId="instagram-share-cards"
+                  disabled={!!busy}
+                  onClick={() =>
+                    run("share-stories", async () => {
+                      await navigator.share({ files: ready.files.slice(1) });
+                    })
+                  }
+                >
+                  {`2. Share the ${ready.files.length - 1} cards →`}
+                </Btn>
+              </>
             )
           )}
         </div>
@@ -213,7 +227,7 @@ export function SharePanel({ stats, edits, deck, index }: Props) {
           <p className="text-sm text-cream/80" data-testid="instagram-hint">
             {ready.saved
               ? `Saved ${ready.files.length} images. In Instagram, tap + → Story and select them in order, cover first.`
-              : "Pick Instagram, then Stories."}{" "}
+              : "Share the cover first: pick Instagram, then Stories. Then share the cards the same way."}{" "}
             Each card becomes its own story. The link is copied: add a Link sticker to the cover and paste it, so
             friends can tap through to {SITE_LINE}.
           </p>

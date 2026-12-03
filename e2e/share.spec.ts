@@ -69,14 +69,17 @@ test("downloads the cover and all eight cards as one LinkedIn carousel PDF", asy
   expect(pdf.length).toBeLessThan(8_000_000);
 });
 
-test("Instagram: a cover and 8 story images, handed to the share sheet in one go, link copied", async ({ page, context }) => {
+// Two shares: an iPhone drops Instagram from the share sheet when handed 9 images at once.
+test("Instagram: the cover, then the 8 story images, handed to the share sheet in two goes, link copied", async ({ page, context }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   // Stand in for a phone's share sheet: record what the page hands over.
   await page.addInitScript(() => {
-    const w = window as unknown as { shared: { name: string; w: number; h: number }[] };
+    const w = window as unknown as { shared: { name: string; w: number; h: number }[]; batches: number[] };
     w.shared = [];
+    w.batches = [];
     navigator.canShare = () => true;
     navigator.share = async (data?: ShareData) => {
+      w.batches.push(data?.files?.length ?? 0);
       for (const f of data?.files ?? []) {
         const b = await createImageBitmap(f);
         w.shared.push({ name: f.name, w: b.width, h: b.height });
@@ -85,9 +88,12 @@ test("Instagram: a cover and 8 story images, handed to the share sheet in one go
   });
   await ownStory(page);
   await page.getByTestId("instagram-make").click();
-  await page.getByTestId("instagram-share").click();
-  await expect(page.getByTestId("instagram-hint")).toContainText("Pick Instagram, then Stories.");
+  await page.getByTestId("instagram-share-cover").click();
+  await expect(page.getByTestId("instagram-hint")).toContainText("Share the cover first");
+  await expect.poll(() => page.evaluate(() => (window as unknown as { shared: unknown[] }).shared.length)).toBe(1);
+  await page.getByTestId("instagram-share-cards").click();
   await expect.poll(() => page.evaluate(() => (window as unknown as { shared: unknown[] }).shared.length)).toBe(9);
+  expect(await page.evaluate(() => (window as unknown as { batches: number[] }).batches)).toEqual([1, 8]);
   const shared = await page.evaluate(() => (window as unknown as { shared: { name: string; w: number; h: number }[] }).shared);
   expect(shared[0]).toEqual({ name: "ai-wrapped-2026-story-0-cover.png", w: 1080, h: 1920 });
   expect(shared[1].name).toBe("ai-wrapped-2026-story-1-opener.png");
@@ -107,7 +113,7 @@ test("Instagram: where several files can't be shared, the 9 stories are saved in
   await expect.poll(() => downloads.length, { timeout: 15_000 }).toBe(9);
   expect(downloads).toContain("ai-wrapped-2026-story-0-cover.png");
   expect(downloads).toContain("ai-wrapped-2026-story-8-prediction.png");
-  await expect(page.getByTestId("instagram-share")).toHaveCount(0);
+  await expect(page.getByTestId("instagram-share-cover")).toHaveCount(0);
 });
 
 test("Share image: the first tap makes the image, the second opens the share sheet", async ({ page }) => {
