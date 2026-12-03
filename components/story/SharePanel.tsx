@@ -5,11 +5,12 @@ import { useRouter } from "next/navigation";
 import { useMemo, useRef, useState } from "react";
 
 import { type CardDef, StoryCard } from "@/components/cards/cards";
+import { Cover } from "@/components/cards/Cover";
 import { encodeShare, tokenFromInput } from "@/lib/share/codec";
 import { jpegsToPdf, pngToJpeg } from "@/lib/share/pdf";
 import { cardFileName, cardToPng, PNG_H, PNG_W, saveBlob } from "@/lib/share/png";
 import { canShareMany, storyFileName, toStoryImage } from "@/lib/share/story";
-import { BASE_PATH, SITE_LINE } from "@/lib/site";
+import { BASE_PATH, SITE_LINE, SITE_URL } from "@/lib/site";
 import type { StoryEdits } from "@/lib/story/edits";
 import type { CardStats } from "@/lib/story/schema";
 import { THEMES } from "@/lib/story/theme";
@@ -33,6 +34,7 @@ const canShareFiles = (): boolean => {
 export function SharePanel({ stats, edits, deck, index }: Props) {
   const router = useRouter();
   const refs = useRef<(HTMLDivElement | null)[]>([]);
+  const coverRef = useRef<HTMLDivElement | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
@@ -54,6 +56,21 @@ export function SharePanel({ stats, edits, deck, index }: Props) {
     if (!node) throw new Error("card not ready");
     return cardToPng(node);
   };
+  /** The cover, then every card: what gets posted (PDF, ZIP, Stories), so strangers see what it is first. */
+  const renderAll = async (): Promise<{ name: string; png: Blob; story: string }[]> => {
+    const cover = coverRef.current?.firstElementChild as HTMLElement | null;
+    if (!cover) throw new Error("cover not ready");
+    const out = [{ name: cardFileName(-1, "cover"), png: await cardToPng(cover), story: storyFileName(-1, "cover") }];
+    for (let i = 0; i < deck.length; i++)
+      out.push({ name: cardFileName(i, deck[i].key), png: await render(i), story: storyFileName(i, deck[i].key) });
+    return out;
+  };
+  // Only a Link sticker is tappable in a story, and only the poster can add one: put the link on
+  // the clipboard so it's a paste. Called straight from a tap, where the clipboard is allowed.
+  const copySiteLink = () => {
+    navigator.clipboard?.writeText(SITE_URL).catch(() => {});
+  };
+  const images = deck.length + 1;
 
   const run = async (label: string, job: () => Promise<void>) => {
     setBusy(label);
@@ -83,12 +100,12 @@ export function SharePanel({ stats, edits, deck, index }: Props) {
             onClick={() =>
               run("pdf", async () => {
                 const pages: Uint8Array[] = [];
-                for (let i = 0; i < deck.length; i++) pages.push(await pngToJpeg(await render(i)));
+                for (const { png } of await renderAll()) pages.push(await pngToJpeg(png));
                 saveBlob(jpegsToPdf(pages, PNG_W, PNG_H), "ai-wrapped-2026-linkedin.pdf");
               })
             }
           >
-            {busy === "pdf" ? `Making ${deck.length} pages…` : "LinkedIn carousel (.pdf)"}
+            {busy === "pdf" ? `Making ${images} pages…` : "LinkedIn carousel (.pdf)"}
           </Btn>
           <Btn
             testId="download-card"
@@ -103,12 +120,12 @@ export function SharePanel({ stats, edits, deck, index }: Props) {
             onClick={() =>
               run("all", async () => {
                 const zip = new JSZip();
-                for (let i = 0; i < deck.length; i++) zip.file(cardFileName(i, deck[i].key), await render(i));
+                for (const { name, png } of await renderAll()) zip.file(name, png);
                 saveBlob(await zip.generateAsync({ type: "blob" }), "ai-wrapped-2026.zip");
               })
             }
           >
-            {busy === "all" ? `Making ${deck.length} images…` : `Download all ${deck.length} (.zip)`}
+            {busy === "all" ? `Making ${images} images…` : `Download all ${images} (.zip)`}
           </Btn>
           {shareable && (
             <Btn
@@ -136,38 +153,39 @@ export function SharePanel({ stats, edits, deck, index }: Props) {
 
       <section className="flex flex-col gap-3" data-testid="instagram-stories">
         <h3 className="font-display text-lg font-bold">Instagram Stories</h3>
-        <p className="text-sm text-cream/80">Every card as its own story, sized for Stories.</p>
+        <p className="text-sm text-cream/80">A cover, then every card as its own story, sized for Stories.</p>
         <div className="flex flex-wrap gap-2">
           {!ready ? (
             <Btn
               testId="instagram-make"
               disabled={!!busy}
-              onClick={() =>
-                run("stories", async () => {
+              onClick={() => {
+                copySiteLink();
+                return run("stories", async () => {
                   const files: File[] = [];
-                  for (let i = 0; i < deck.length; i++) {
-                    const story = await toStoryImage(await render(i));
-                    files.push(new File([story], storyFileName(i, deck[i].key), { type: "image/png" }));
+                  for (const { png, story } of await renderAll()) {
+                    files.push(new File([await toStoryImage(png)], story, { type: "image/png" }));
                   }
                   const share = canShareMany(files);
                   // No share sheet for several files here (most computers): save them instead.
                   if (!share) files.forEach((f, i) => setTimeout(() => saveBlob(f, f.name), i * 300));
                   setStories({ key: storiesKey, files, saved: !share });
-                })
-              }
+                });
+              }}
             >
-              {busy === "stories" ? `Making ${deck.length} stories…` : `Make ${deck.length} stories`}
+              {busy === "stories" ? `Making ${images} stories…` : `Make ${images} stories`}
             </Btn>
           ) : (
             !ready.saved && (
               <Btn
                 testId="instagram-share"
                 disabled={!!busy}
-                onClick={() =>
-                  run("share-stories", async () => {
+                onClick={() => {
+                  copySiteLink();
+                  return run("share-stories", async () => {
                     await navigator.share({ files: ready.files });
-                  })
-                }
+                  });
+                }}
               >
                 Share to Instagram →
               </Btn>
@@ -177,9 +195,10 @@ export function SharePanel({ stats, edits, deck, index }: Props) {
         {ready && (
           <p className="text-sm text-cream/80" data-testid="instagram-hint">
             {ready.saved
-              ? `Saved ${ready.files.length} images. In Instagram, tap + → Story and select them in order, 1 to ${ready.files.length}.`
+              ? `Saved ${ready.files.length} images. In Instagram, tap + → Story and select them in order, cover first.`
               : "Pick Instagram, then Stories."}{" "}
-            Each card becomes its own story. Add a link sticker to {SITE_LINE} so friends can make theirs.
+            Each card becomes its own story. The link is copied: add a Link sticker to the cover and paste it, so
+            friends can tap through to {SITE_LINE}.
           </p>
         )}
       </section>
@@ -243,6 +262,9 @@ export function SharePanel({ stats, edits, deck, index }: Props) {
 
       {/* Full-size copies of every card, off screen, used as the source for the images. */}
       <div aria-hidden style={{ position: "fixed", left: -20000, top: 0, pointerEvents: "none" }}>
+        <div ref={coverRef}>
+          <Cover s={stats} e={edits} t={theme} cards={deck.length} />
+        </div>
         {deck.map((c, i) => (
           <div
             key={c.key}
