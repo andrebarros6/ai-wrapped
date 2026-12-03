@@ -139,3 +139,12 @@ test("demo and empty states", async ({ page }) => {
   await expect(page.getByTestId("share-toggle")).toHaveCount(0);
   await expect(page.getByTestId("download-card")).toHaveCount(0);
 });
+
+test("a small link back to barrosbuilds.com on every page", async ({ page }) => {
+  for (const path of ["./", "./story#demo", "./privacy"]) {
+    await page.goto(path);
+    const home = page.getByTestId("home-link");
+    await expect(home).toBeVisible();
+    await expect(home).toHaveAttribute("href", "https://www.barrosbuilds.com");
+  }
+});

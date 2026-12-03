@@ -33,6 +33,15 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${syne.variable} ${dmSans.variable} ${dmMono.variable} antialiased`}>
       <body className="flex min-h-dvh flex-col">
+        <nav aria-label="Barros Builds" className="px-6 pt-4 font-mono text-xs">
+          <a
+            href={MAIN_SITE_URL}
+            data-testid="home-link"
+            className="text-muted! no-underline! transition-colors hover:text-cream!"
+          >
+            ← barrosbuilds.com · more products
+          </a>
+        </nav>
         <div className="flex-1">{children}</div>
         <footer className="border-t border-line px-6 py-8 font-mono text-sm text-muted">
           <div className="mx-auto flex max-w-3xl flex-wrap gap-x-6 gap-y-2">
