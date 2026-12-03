@@ -13,7 +13,10 @@ import { toCardStats } from "@/lib/story/schema";
 
 export type Kit = "full" | "lite";
 
-const KITS: Record<Kit, { title: string; blurb: string; steps: string[]; prompt: string; file: string }> = {
+const KITS: Record<
+  Kit,
+  { title: string; blurb: string; steps: string[]; prompt: string; file: string; folded: boolean }
+> = {
   full: {
     title: "Exact · about 5 minutes",
     blurb: "Claude runs a small script on your export and prints totals only: the same numbers as this site.",
@@ -24,14 +27,16 @@ const KITS: Record<Kit, { title: string; blurb: string; steps: string[]; prompt:
     ],
     prompt: FULL_PROMPT,
     file: "full.md",
+    folded: false, // the exact kit asks more of you, so its details stay in the open
   },
   lite: {
     title: "Rough · 30 seconds",
     blurb:
-      "No export needed. Claude, ChatGPT or any AI with chat history estimates your year from the chats it can search. It can't see chats inside Projects, regenerated replies or tool use, so the numbers run low (often 30–60%) and your cards say ESTIMATED.",
+      "No export needed. Your AI estimates your year from the chats it can search. It can't see chats inside Projects, regenerated replies or tool use, so the numbers run low (often 30–60%) and your cards say ESTIMATED.",
     steps: ["Turn on chat-history search (memory) in your AI.", "Paste the prompt in a new chat."],
     prompt: LITE_PROMPT,
     file: "lite.md",
+    folded: true, // 30 seconds should look like 30 seconds: steps up front, the rest behind an arrow
   },
 };
 
@@ -82,7 +87,7 @@ export function ImportPanel({ kits = ["lite", "full"] }: { kits?: Kit[] }) {
           ))}
         </div>
         )}
-        <p className="text-cream/85">{k.blurb}</p>
+        {!k.folded && <p className="text-cream/85">{k.blurb}</p>}
         <ol className="flex list-decimal flex-col gap-1 pl-5 text-sm text-cream/80">
           {k.steps.map((s) => (
             <li key={s}>{s}</li>
@@ -105,12 +110,29 @@ export function ImportPanel({ kits = ["lite", "full"] }: { kits?: Kit[] }) {
           >
             {copied ? "Copied ✓" : "Copy the prompt"}
           </button>
-          <a href={`${REPO_URL}/blob/main/prompts/${k.file}`} className="font-mono text-sm">
-            prompts/{k.file} on GitHub
-          </a>
+          {!k.folded && (
+            <a href={`${REPO_URL}/blob/main/prompts/${k.file}`} className="font-mono text-sm">
+              prompts/{k.file} on GitHub
+            </a>
+          )}
         </div>
-        <details className="rounded-xl border border-line">
-          <summary className="cursor-pointer px-4 py-2 font-mono text-sm text-amber">Read the prompt first</summary>
+        <details className="group rounded-xl border border-line" data-testid="kit-details">
+          <summary className="flex cursor-pointer list-none items-center gap-2 px-4 py-2 font-mono text-sm text-amber [&::-webkit-details-marker]:hidden">
+            <span aria-hidden className="transition-transform group-open:rotate-90">
+              ▸
+            </span>
+            {k.folded ? "Details and the full prompt" : "Read the prompt first"}
+          </summary>
+          {k.folded && (
+            <div className="flex flex-col gap-3 px-4 pb-3 text-sm text-cream/85">
+              <p>{k.blurb}</p>
+              <p>
+                Using ChatGPT? Exact numbers from its export are next:{" "}
+                <a href={`${REPO_URL}/blob/main/CONTRIBUTING.md`}>help build them</a>. The prompt is also on{" "}
+                <a href={`${REPO_URL}/blob/main/prompts/${k.file}`}>GitHub</a>.
+              </p>
+            </div>
+          )}
           <pre
             data-testid="prompt-text"
             className="max-h-96 overflow-auto px-4 pb-4 font-mono text-xs whitespace-pre-wrap text-cream/85"

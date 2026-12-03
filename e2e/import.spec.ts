@@ -133,6 +133,11 @@ test("the landing page leads with the 30-second prompt and points to the exact p
   await page.goto("./");
   await expect(page.getByTestId("kit-full")).toHaveCount(0); // only the quick prompt up top
   await expect(page.getByTestId("exact-pointer").getByRole("link", { name: /Claude export/ })).toHaveAttribute("href", "#exact");
+  // Steps up front; why the numbers are rough sits behind the arrow.
+  await expect(page.getByText("Paste the prompt in a new chat.")).toBeVisible();
+  await expect(page.getByText(/numbers run low/)).toBeHidden();
+  await page.getByText("Details and the full prompt").click();
+  await expect(page.getByText(/numbers run low/)).toBeVisible();
   await page.getByTestId("import-input").fill(JSON.stringify(LITE));
   await page.getByTestId("import-submit").click();
   await expect(page.getByTestId("rough-banner")).toBeVisible();

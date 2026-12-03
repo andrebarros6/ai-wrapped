@@ -15,8 +15,7 @@ export default function Home() {
         </h1>
         <p className="max-w-xl text-lg text-cream/80">
           Eight story cards about your 2026 with Claude, ChatGPT or any AI that remembers your chats. Copy one
-          prompt into it, paste the answer here: about 30 seconds. Your chats stay where they are, and your cards
-          are made in this browser.
+          prompt into it, paste the answer here, get your cards.
         </p>
         <StoryCount />
         <Link href="/story#demo" prefetch={false} className="font-mono text-sm">
@@ -29,12 +28,9 @@ export default function Home() {
           30 seconds: ask your AI
         </h2>
         <ImportPanel kits={["lite"]} />
-        <p className="rounded-2xl border border-line p-5 text-cream/85" data-testid="exact-pointer">
-          <span className="font-mono text-sm text-amber">USING CLAUDE? GET YOUR EXACT NUMBERS. </span>
-          Your AI can only estimate from the chats it can search. A Claude export has everything: every chat,
-          every retry, the real hour you sent each message.{" "}
-          <a href="#exact">Use your Claude export instead (about 5 minutes) ↓</a> Using ChatGPT? Exact numbers
-          from its export are next: <a href={`${REPO_URL}/blob/main/CONTRIBUTING.md`}>help build them</a>.
+        <p className="rounded-2xl border border-line p-4 text-cream/85" data-testid="exact-pointer">
+          <span className="font-mono text-sm text-amber">USING CLAUDE? </span>
+          <a href="#exact">Get exact numbers from your Claude export ↓</a>
         </p>
       </section>
 
