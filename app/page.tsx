@@ -57,6 +57,12 @@ export default function Home() {
         </div>
       </section>
 
+      <p className="rounded-2xl border border-amber/60 bg-amber/5 p-5 text-cream/85" data-testid="chatgpt-pointer">
+        <span className="font-mono text-sm text-amber">USING CHATGPT? </span>
+        Exact numbers from its export are next:{" "}
+        <a href={`${REPO_URL}/blob/main/CONTRIBUTING.md`}>help build them</a>.
+      </p>
+
       <section aria-labelledby="private" className="rounded-2xl border border-line p-6">
         <h2 id="private" className="font-display text-2xl font-bold">
           How private is this?

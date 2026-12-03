@@ -138,6 +138,10 @@ test("the landing page leads with the 30-second prompt and points to the exact p
   await expect(page.getByText(/numbers run low/)).toBeHidden();
   await page.getByText("Details and the full prompt").click();
   await expect(page.getByText(/numbers run low/)).toBeVisible();
+  await expect(page.getByTestId("chatgpt-pointer").getByRole("link", { name: "help build them" })).toHaveAttribute(
+    "href",
+    /CONTRIBUTING\.md$/,
+  );
   await page.getByTestId("import-input").fill(JSON.stringify(LITE));
   await page.getByTestId("import-submit").click();
   await expect(page.getByTestId("rough-banner")).toBeVisible();

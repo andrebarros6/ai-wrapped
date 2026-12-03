@@ -127,9 +127,7 @@ export function ImportPanel({ kits = ["lite", "full"] }: { kits?: Kit[] }) {
             <div className="flex flex-col gap-3 px-4 pb-3 text-sm text-cream/85">
               <p>{k.blurb}</p>
               <p>
-                Using ChatGPT? Exact numbers from its export are next:{" "}
-                <a href={`${REPO_URL}/blob/main/CONTRIBUTING.md`}>help build them</a>. The prompt is also on{" "}
-                <a href={`${REPO_URL}/blob/main/prompts/${k.file}`}>GitHub</a>.
+                The prompt is also on <a href={`${REPO_URL}/blob/main/prompts/${k.file}`}>GitHub</a>.
               </p>
             </div>
           )}
