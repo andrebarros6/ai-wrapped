@@ -33,9 +33,7 @@ async function arm(page: Page) {
 
 async function walkStory(page: Page) {
   await page.getByTestId("play-pause").click();
-  const counter = page.getByTestId("card-counter");
-  const total = Number((await counter.textContent())!.split("/")[1]);
-  for (let i = 1; i < total; i++) await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("End");
   await page.getByTestId("query-toggle").click();
 }
 
@@ -126,8 +124,11 @@ test("layout breakers stay inside the cards and the compare table", async ({ pag
   await page.goto(`./s#${token}`);
   await page.getByTestId("play-pause").click();
   const card = page.getByTestId("story-card");
+  await page.keyboard.press("End");
   const total = Number((await page.getByTestId("card-counter").textContent())!.split("/")[1]);
-  for (let i = 0; i < total; i++) {
+  await page.keyboard.press("Home");
+  // The cover, then every card.
+  for (let i = 0; i <= total; i++) {
     // No text may overflow its box (an unbroken word would run off the card and be clipped).
     const overflow = await card.evaluate((el) => {
       const frame = el.querySelector("div[style*='1080px']") ?? el;
@@ -135,13 +136,13 @@ test("layout breakers stay inside the cards and the compare table", async ({ pag
         (n) => n.clientWidth > 0 && n.scrollWidth > n.clientWidth + 1,
       ).length;
     });
-    expect(overflow, `card ${i + 1} has content past its right edge`).toBe(0);
+    expect(overflow, `slide ${i} (0 = cover) has content past its right edge`).toBe(0);
     // ...or so much text that it spills over the header and footer.
     const spill = await card.evaluate((el) => {
-      const body = el.querySelector("[data-card-body]") as HTMLElement;
+      const body = (el.querySelector("[data-card-body]") ?? el.querySelector("[data-testid=cover-card]")) as HTMLElement;
       return body.scrollHeight - body.clientHeight;
     });
-    expect(spill, `card ${i + 1} text is taller than the card`).toBeLessThanOrEqual(1);
+    expect(spill, `slide ${i} (0 = cover) text is taller than the card`).toBeLessThanOrEqual(1);
     await page.keyboard.press("ArrowRight");
   }
   // Bidi overrides are stripped, so nothing on the card can be shown reversed.

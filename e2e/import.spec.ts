@@ -31,6 +31,8 @@ test("CLI / full-kit JSON gives the full 8-card story with exact numbers", async
   await importJson(page, "```json\n" + JSON.stringify(cli, null, 1) + "\n```");
   await expect(page.getByTestId("story-card")).toBeVisible();
   await page.getByTestId("play-pause").click();
+  await expect(page.getByTestId("card-counter")).toHaveText("Cover");
+  await page.keyboard.press("ArrowRight");
   await expect(page.getByTestId("card-counter")).toHaveText("1 / 8");
   await page.keyboard.press("ArrowRight");
   await expect(page.getByTestId("story-card")).toContainText(`${full.chats}chats started`);
@@ -58,6 +60,7 @@ test("lite JSON with the rhythm estimates gives all eight estimated cards", asyn
   );
   await expect(page.getByTestId("story-card")).toBeVisible();
   await page.getByTestId("play-pause").click();
+  await page.keyboard.press("ArrowRight"); // past the cover
   await expect(page.getByTestId("card-counter")).toHaveText("1 / 8");
   const seen: string[] = [];
   for (let i = 0; i < 8; i++) {
@@ -76,6 +79,8 @@ test("lite JSON without the rhythm estimates gives five estimated cards and uses
   await importJson(page, JSON.stringify(LITE));
   await expect(page.getByTestId("story-card")).toBeVisible();
   await page.getByTestId("play-pause").click();
+  await expect(page.getByTestId("story-card")).toContainText("MY 2026 WITH CLAUDE · ESTIMATED"); // the cover
+  await page.keyboard.press("ArrowRight");
   await expect(page.getByTestId("card-counter")).toHaveText("1 / 5");
   await expect(page.getByTestId("story-card")).toContainText("AI WRAPPED 2026 · ESTIMATED");
   await expect(page.getByTestId("rough-banner")).toContainText("ROUGH ESTIMATE");
@@ -94,6 +99,7 @@ test("a new import replaces the previous story's edits", async ({ page }) => {
   const full = golden("sample-export", "UTC");
   await importJson(page, JSON.stringify(full));
   await page.getByTestId("play-pause").click();
+  await page.keyboard.press("ArrowRight"); // past the cover
   await expect(page.getByTestId("story-card")).not.toContainText("Old opener from another story.");
   await expect(page.getByTestId("story-card")).toContainText(`${full.chats as number} chats over`);
 });
@@ -171,7 +177,8 @@ test("a ChatGPT user gets ChatGPT's cards, and the counter hears only 'lite-prom
   await expect(page.getByTestId("rough-banner")).toContainText("ChatGPT guessed these");
   await expect(page.getByTestId("rough-banner")).toContainText("Exact numbers need a Claude export for now.");
   await page.getByTestId("play-pause").click();
-  for (let i = 0; i < 8; i++) {
+  await expect(page.getByTestId("story-card")).toContainText("MY 2026 WITH CHATGPT"); // the cover names the AI
+  for (let i = 0; i < 9; i++) {
     if ((await page.getByTestId("story-card").getAttribute("aria-label"))?.includes("Great question")) break;
     await page.keyboard.press("ArrowRight");
   }

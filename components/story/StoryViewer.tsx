@@ -4,6 +4,7 @@ import dynamic from "next/dynamic";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 
 import { cardLabel, deckFor, StoryCard } from "@/components/cards/cards";
+import { Cover } from "@/components/cards/Cover";
 import { defaultEdits, saveEdits, type StoryEdits } from "@/lib/story/edits";
 import type { CardStats } from "@/lib/story/schema";
 import { THEMES } from "@/lib/story/theme";
@@ -42,7 +43,8 @@ interface Props {
 }
 
 export function StoryViewer({ stats, initialEdits, titleSuggestions, persist, readOnly = false, demo = false }: Props) {
-  const [index, setIndex] = useState(0);
+  // Slide 0 is the cover; slide n is card n (cards keep their "n / 8" numbering).
+  const [slide, setSlide] = useState(0);
   const [paused, setPaused] = useState(false);
   const [holding, setHolding] = useState(false);
   const [panel, setPanel] = useState<Panel>("none");
@@ -51,10 +53,13 @@ export function StoryViewer({ stats, initialEdits, titleSuggestions, persist, re
   const pointer = useRef<{ x: number; timer: number; held: boolean } | null>(null);
 
   const deck = useMemo(() => deckFor(stats), [stats]);
-  const last = deck.length - 1;
-  const go = useCallback((i: number) => setIndex(Math.max(0, Math.min(last, i))), [last]);
-  const next = useCallback(() => go(index + 1), [go, index]);
-  const prev = useCallback(() => go(index - 1), [go, index]);
+  const last = deck.length;
+  const go = useCallback((i: number) => setSlide(Math.max(0, Math.min(last, i))), [last]);
+  const next = useCallback(() => go(slide + 1), [go, slide]);
+  const prev = useCallback(() => go(slide - 1), [go, slide]);
+  const isCover = slide === 0;
+  /** The card on screen, or -1 on the cover. */
+  const index = slide - 1;
 
   const updateEdits = (e: StoryEdits) => {
     setEdits(e);
@@ -81,16 +86,22 @@ export function StoryViewer({ stats, initialEdits, titleSuggestions, persist, re
 
   const effectivePaused = paused || holding || panel !== "none" || reducedMotion;
   const theme = THEMES[edits.theme];
-  const card = deck[index];
+  const card = deck[Math.max(0, index)];
+  const progress = {
+    durationMs: DURATION_MS,
+    paused: effectivePaused,
+    onEnd: () => (slide < last ? next() : setPaused(true)),
+  };
 
   return (
     <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,420px)] lg:items-start">
       <div className="mx-auto flex w-full flex-col gap-4" style={{ maxWidth: "min(100%, calc((100dvh - 170px) * 0.8))" }}>
         <section
           aria-roledescription="slide"
-          aria-label={`Card ${index + 1} of ${deck.length}: ${cardLabel(card, stats)}`}
+          aria-label={isCover ? "Cover: AI Wrapped 2026" : `Card ${slide} of ${deck.length}: ${cardLabel(card, stats)}`}
           data-testid="story-card"
           data-index={index}
+          data-cover={isCover || undefined}
           className="cursor-pointer touch-pan-y overflow-hidden rounded-2xl select-none"
           onPointerDown={(e) => {
             const timer = window.setTimeout(() => {
@@ -119,37 +130,37 @@ export function StoryViewer({ stats, initialEdits, titleSuggestions, persist, re
           }}
         >
           <ScaledCard>
-            <StoryCard
-              key={`${index}-${edits.theme}`}
-              def={card}
-              n={index + 1}
-              total={deck.length}
-              s={stats}
-              e={edits}
-              t={theme}
-              progress={{
-                durationMs: DURATION_MS,
-                paused: effectivePaused,
-                onEnd: () => (index < last ? next() : setPaused(true)),
-              }}
-            />
+            {isCover ? (
+              <Cover key={`cover-${edits.theme}`} s={stats} e={edits} t={theme} cards={deck.length} progress={progress} />
+            ) : (
+              <StoryCard
+                key={`${slide}-${edits.theme}`}
+                def={card}
+                n={slide}
+                total={deck.length}
+                s={stats}
+                e={edits}
+                t={theme}
+                progress={progress}
+              />
+            )}
           </ScaledCard>
         </section>
 
         <div className="flex items-center justify-between gap-2 font-mono text-sm">
           <div className="flex gap-2">
-            <Ctrl label="Previous card" onClick={prev} disabled={index === 0}>
+            <Ctrl label="Previous card" onClick={prev} disabled={slide === 0}>
               ←
             </Ctrl>
             <Ctrl label={effectivePaused ? "Play" : "Pause"} onClick={() => setPaused((p) => !p)} testId="play-pause">
               {effectivePaused ? "▶" : "❚❚"}
             </Ctrl>
-            <Ctrl label="Next card" onClick={next} disabled={index === last}>
+            <Ctrl label="Next card" onClick={next} disabled={slide === last}>
               →
             </Ctrl>
           </div>
           <span aria-live="polite" className="text-muted" data-testid="card-counter">
-            {index + 1} / {deck.length}
+            {isCover ? "Cover" : `${slide} / ${deck.length}`}
           </span>
           <button
             type="button"
@@ -199,7 +210,7 @@ export function StoryViewer({ stats, initialEdits, titleSuggestions, persist, re
             titleSuggestions={titleSuggestions}
           />
         )}
-        {panel === "query" && <QueryPanel files={card.sql} />}
+        {panel === "query" && <QueryPanel files={isCover ? ["10_volume.sql"] : card.sql} />}
         {panel === "share" && !demo && <SharePanel stats={stats} edits={edits} deck={deck} index={index} />}
         {panel === "wall" && <WallPanel stats={stats} edits={edits} canJoin={persist} />}
         {panel === "none" && (

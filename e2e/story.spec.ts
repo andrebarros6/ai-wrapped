@@ -17,6 +17,10 @@ async function openStory(page: Page) {
   await page.getByTestId("see-story").click();
   await expect(page.getByTestId("story-card")).toBeVisible();
   await page.getByTestId("play-pause").click(); // hold still while we look
+  // Every story opens on the cover; the cards follow, numbered 1 / 8 to 8 / 8.
+  await expect(page.getByTestId("card-counter")).toHaveText("Cover");
+  await expect(page.getByTestId("story-card")).toContainText("WRAPPED");
+  await page.keyboard.press("ArrowRight");
 }
 
 const card = (page: Page) => page.getByTestId("story-card");
@@ -35,7 +39,7 @@ test("export → story: navigate all 8 cards with the keyboard", async ({ page }
   await page.keyboard.press("ArrowRight"); // stays on the last card
   await expect(page.getByTestId("card-counter")).toHaveText("8 / 8");
   await page.keyboard.press("Home");
-  await expect(page.getByTestId("card-counter")).toHaveText("1 / 8");
+  await expect(page.getByTestId("card-counter")).toHaveText("Cover");
 
   expect(requests.filter((u) => !isLocal(u))).toEqual([]);
 });
@@ -51,8 +55,8 @@ test("cards show this export's numbers", async ({ page }) => {
   await page.keyboard.press("End");
   await page.keyboard.press("ArrowLeft");
   await expect(card(page)).toContainText(`${g.youre_right}times Claude said you were right`);
-  await page.keyboard.press("Home");
-  for (let i = 0; i < 4; i++) await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("Home"); // the cover
+  for (let i = 0; i < 5; i++) await page.keyboard.press("ArrowRight");
   await expect(card(page)).toContainText(`${g.club} Club`);
 });
 
@@ -69,7 +73,8 @@ test("tap right goes forward, tap left goes back", async ({ page }) => {
 test("auto-advances when playing", async ({ page }) => {
   await analyse(page);
   await page.getByTestId("see-story").click();
-  await expect(page.getByTestId("card-counter")).toHaveText("2 / 8", { timeout: 9_000 });
+  await expect(page.getByTestId("card-counter")).toHaveText("Cover");
+  await expect(page.getByTestId("card-counter")).toHaveText("1 / 8", { timeout: 9_000 }); // cover → card 1
 });
 
 test("titles stay hidden until opted in, then only on this device", async ({ page }) => {
@@ -107,6 +112,8 @@ test("edits show on the cards, survive a reload, and the tag is cleaned", async 
   await expect(card(page)).toContainText("barrosbuilds.com/wrapped · #lisbon-builders");
 
   await page.reload();
+  await page.getByTestId("play-pause").click();
+  await page.keyboard.press("ArrowRight"); // past the cover
   await expect(card(page)).toContainText("A year of tiny experiments.");
 });
 
@@ -133,6 +140,9 @@ test("demo and empty states", async ({ page }) => {
   await expect(page.getByTestId("story-empty")).toBeVisible();
   await page.getByRole("link", { name: "See the demo →" }).click();
   await expect(page.getByTestId("demo-banner")).toBeVisible();
+  await expect(card(page)).toContainText("ANDRÉ'S 2026 WITH CLAUDE");
+  await page.getByTestId("play-pause").click();
+  await page.keyboard.press("ArrowRight");
   await expect(card(page)).toContainText("Three countries, four languages");
   // Someone else's year: try the edits, but nothing to download or share.
   await expect(page.getByTestId("edit-toggle")).toBeVisible();

@@ -1,12 +1,13 @@
-// The cover: first image of every export (Stories, PDF, ZIP), so someone scrolling past a shared
-// Wrapped sees what it is before the numbers. Not part of the on-site viewer, which already says so.
+// The cover: first slide of every story and first image of every export (Stories, PDF, ZIP), so
+// someone scrolling past a shared Wrapped sees what it is before the numbers. In the theme's loud
+// club colours (amber or lime), to stop the scroll.
 import { SITE_LINE } from "@/lib/site";
 import { fmt } from "@/lib/story/derive";
 import { cleanTag, type StoryEdits } from "@/lib/story/edits";
 import { aiName, type CardStats } from "@/lib/story/schema";
 import type { CardTheme, ThemeName } from "@/lib/story/theme";
 
-import { CARD_H, CARD_W } from "./CardFrame";
+import { CARD_H, CARD_W, type ProgressAnimation } from "./CardFrame";
 
 /**
  * Title size per theme, so "WRAPPED" fits the 920px inside the card on one line. Measured at 100px:
@@ -21,6 +22,8 @@ interface Props {
   t: CardTheme;
   /** How many cards follow the cover. */
   cards: number;
+  /** On screen: time the cover like a card, then move on. Omit for images. */
+  progress?: ProgressAnimation | null;
 }
 
 /** "ANDRÉ'S 2026 WITH CLAUDE", "MY 2026 WITH AI"… */
@@ -30,7 +33,8 @@ export function coverKicker(s: CardStats, e: StoryEdits): string {
   return `${who} 2026 WITH ${ai}`;
 }
 
-export function Cover({ s, e, t, cards }: Props) {
+export function Cover({ s, e, t, cards, progress }: Props) {
+  const fg = t.club.fg;
   const tag = cleanTag(e.tag);
   const estimated = s.source === "lite-prompt";
   const teaser = s.chats > 0 ? `${fmt(s.chats)} chats. ${fmt(s.your_messages)} messages.` : "A year of chats.";
@@ -41,17 +45,32 @@ export function Cover({ s, e, t, cards }: Props) {
         width: CARD_W,
         height: CARD_H,
         boxSizing: "border-box",
-        background: t.bg,
-        color: t.fg,
+        background: t.club.bg,
+        color: fg,
         fontFamily: t.display,
         display: "flex",
         flexDirection: "column",
         padding: "72px 80px 64px",
         overflow: "hidden",
         overflowWrap: "anywhere",
+        position: "relative",
       }}
     >
-      <span style={{ fontFamily: t.mono, fontSize: 28, letterSpacing: 4, color: t.accent }}>
+      {progress && (
+        // Invisible timer with the same animation as a card's progress bar, so pause and hold work alike.
+        <div
+          data-testid="progress-current"
+          onAnimationEnd={progress.onEnd}
+          style={{
+            position: "absolute",
+            width: 0,
+            height: 0,
+            animation: `wrapped-fill ${progress.durationMs}ms linear forwards`,
+            animationPlayState: progress.paused ? "paused" : "running",
+          }}
+        />
+      )}
+      <span style={{ fontFamily: t.mono, fontSize: 28, letterSpacing: 4, opacity: 0.75 }}>
         {coverKicker(s, e)}
         {estimated ? " · ESTIMATED" : ""}
       </span>
@@ -61,7 +80,7 @@ export function Cover({ s, e, t, cards }: Props) {
           <br />
           WRAPPED
           <br />
-          <span style={{ color: t.accent }}>2026</span>
+          2026
         </span>
         <span style={{ fontSize: 48, fontWeight: t.sentenceWeight, lineHeight: 1.15 }}>
           {teaser}
@@ -71,8 +90,10 @@ export function Cover({ s, e, t, cards }: Props) {
       </div>
       <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
         <span style={{ fontFamily: t.mono, fontSize: 26, letterSpacing: 3, opacity: 0.7 }}>GET YOURS</span>
-        <span style={{ fontSize: 52, fontWeight: t.sentenceWeight, color: t.link }}>{SITE_LINE}</span>
-        {tag && <span style={{ fontFamily: t.mono, fontSize: 26, color: t.link }}>#{tag}</span>}
+        <span style={{ fontSize: 52, fontWeight: t.sentenceWeight, textDecoration: "underline", textUnderlineOffset: 10, textDecorationThickness: 4 }}>
+          {SITE_LINE}
+        </span>
+        {tag && <span style={{ fontFamily: t.mono, fontSize: 26 }}>#{tag}</span>}
       </div>
     </div>
   );

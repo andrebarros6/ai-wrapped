@@ -19,6 +19,7 @@ interface Props {
   stats: CardStats;
   edits: StoryEdits;
   deck: CardDef[];
+  /** The card on screen, or -1 for the cover. */
   index: number;
 }
 
@@ -52,15 +53,13 @@ export function SharePanel({ stats, edits, deck, index }: Props) {
   const ready = stories?.key === storiesKey ? stories : null;
 
   const render = async (i: number): Promise<Blob> => {
-    const node = refs.current[i]?.firstElementChild as HTMLElement | null;
+    const node = (i < 0 ? coverRef.current : refs.current[i])?.firstElementChild as HTMLElement | null;
     if (!node) throw new Error("card not ready");
     return cardToPng(node);
   };
   /** The cover, then every card: what gets posted (PDF, ZIP, Stories), so strangers see what it is first. */
   const renderAll = async (): Promise<{ name: string; png: Blob; story: string }[]> => {
-    const cover = coverRef.current?.firstElementChild as HTMLElement | null;
-    if (!cover) throw new Error("cover not ready");
-    const out = [{ name: cardFileName(-1, "cover"), png: await cardToPng(cover), story: storyFileName(-1, "cover") }];
+    const out = [{ name: cardFileName(-1, "cover"), png: await render(-1), story: storyFileName(-1, "cover") }];
     for (let i = 0; i < deck.length; i++)
       out.push({ name: cardFileName(i, deck[i].key), png: await render(i), story: storyFileName(i, deck[i].key) });
     return out;
@@ -71,6 +70,7 @@ export function SharePanel({ stats, edits, deck, index }: Props) {
     navigator.clipboard?.writeText(SITE_URL).catch(() => {});
   };
   const images = deck.length + 1;
+  const current = { name: cardFileName(index, index < 0 ? "cover" : deck[index].key) };
 
   const run = async (label: string, job: () => Promise<void>) => {
     setBusy(label);
@@ -110,9 +110,9 @@ export function SharePanel({ stats, edits, deck, index }: Props) {
           <Btn
             testId="download-card"
             disabled={!!busy}
-            onClick={() => run("card", async () => saveBlob(await render(index), cardFileName(index, deck[index].key)))}
+            onClick={() => run("card", async () => saveBlob(await render(index), current.name))}
           >
-            {busy === "card" ? "Making image…" : `Download card ${index + 1}`}
+            {busy === "card" ? "Making image…" : index < 0 ? "Download the cover" : `Download card ${index + 1}`}
           </Btn>
           <Btn
             testId="download-all"
@@ -133,7 +133,7 @@ export function SharePanel({ stats, edits, deck, index }: Props) {
               disabled={!!busy}
               onClick={() =>
                 run("share", async () => {
-                  const file = new File([await render(index)], cardFileName(index, deck[index].key), {
+                  const file = new File([await render(index)], current.name, {
                     type: "image/png",
                   });
                   await navigator.share({ files: [file], title: "My AI Wrapped 2026" });

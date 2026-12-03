@@ -33,7 +33,7 @@ test("downloads one card as a 1080×1350 PNG made in the browser", async ({ page
   page.on("request", (r) => requests.push({ url: r.url(), method: r.method(), body: r.postData() }));
   await ownStory(page);
   const [download] = await Promise.all([page.waitForEvent("download"), page.getByTestId("download-card").click()]);
-  expect(download.suggestedFilename()).toBe("ai-wrapped-2026-1-opener.png");
+  expect(download.suggestedFilename()).toBe("ai-wrapped-2026-0-cover.png"); // the story opens on the cover
   const file = readFileSync((await download.path())!);
   expect(pngSize(file)).toEqual({ w: 1080, h: 1350 });
   expect(file.length).toBeGreaterThan(20_000);
@@ -124,6 +124,8 @@ test("share link opens the same story, and its stats never reach a server", asyn
   await other.goto(link);
   await expect(other.getByTestId("shared-banner")).toBeVisible();
   await other.getByTestId("play-pause").click();
+  await expect(other.getByTestId("card-counter")).toHaveText("Cover");
+  await other.keyboard.press("ArrowRight");
   await other.keyboard.press("ArrowRight");
   const chats = (golden("edge-cases", "UTC") as { chats: number }).chats;
   await expect(other.getByTestId("story-card")).toContainText(`${chats}chats started`);
