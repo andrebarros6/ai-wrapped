@@ -134,4 +134,8 @@ test("demo and empty states", async ({ page }) => {
   await page.getByRole("link", { name: "See the demo →" }).click();
   await expect(page.getByTestId("demo-banner")).toBeVisible();
   await expect(card(page)).toContainText("Three countries, four languages");
+  // Someone else's year: try the edits, but nothing to download or share.
+  await expect(page.getByTestId("edit-toggle")).toBeVisible();
+  await expect(page.getByTestId("share-toggle")).toHaveCount(0);
+  await expect(page.getByTestId("download-card")).toHaveCount(0);
 });

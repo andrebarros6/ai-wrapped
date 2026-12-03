@@ -96,6 +96,7 @@ export function StoryPage() {
         initialEdits={story.edits}
         titleSuggestions={story.suggestions}
         persist={story.persist}
+        demo={source.kind === "demo"}
       />
     </>
   );

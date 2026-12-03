@@ -37,9 +37,11 @@ interface Props {
   persist: boolean;
   /** Someone else's story from a link: no editing or sharing. */
   readOnly?: boolean;
+  /** The demo: try the edits, but no downloads or links of someone else's year. */
+  demo?: boolean;
 }
 
-export function StoryViewer({ stats, initialEdits, titleSuggestions, persist, readOnly = false }: Props) {
+export function StoryViewer({ stats, initialEdits, titleSuggestions, persist, readOnly = false, demo = false }: Props) {
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const [holding, setHolding] = useState(false);
@@ -162,7 +164,7 @@ export function StoryViewer({ stats, initialEdits, titleSuggestions, persist, re
 
       <aside className="flex flex-col gap-4">
         <div className="flex gap-2 font-mono text-sm">
-          {!readOnly && (
+          {!readOnly && !demo && (
             <PanelTab
               active={panel === "share"}
               onClick={() => setPanel(panel === "share" ? "none" : "share")}
@@ -198,12 +200,13 @@ export function StoryViewer({ stats, initialEdits, titleSuggestions, persist, re
           />
         )}
         {panel === "query" && <QueryPanel files={card.sql} />}
-        {panel === "share" && <SharePanel stats={stats} edits={edits} deck={deck} index={index} />}
+        {panel === "share" && !demo && <SharePanel stats={stats} edits={edits} deck={deck} index={index} />}
         {panel === "wall" && <WallPanel stats={stats} edits={edits} canJoin={persist} />}
         {panel === "none" && (
           <p className="text-sm text-muted">
             Tap the right side of a card for the next one, the left side to go back, or hold to pause. Arrow keys and
-            space work too.{!readOnly && " Edit the words, then share the images or a link."}
+            space work too.{!readOnly && !demo && " Edit the words, then share the images or a link."}
+            {demo && " Try editing the words. To share, make your own story."}
           </p>
         )}
       </aside>
