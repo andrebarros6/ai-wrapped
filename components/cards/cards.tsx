@@ -76,7 +76,7 @@ export const CARDS: CardDef[] = [
         <span
           style={{
             fontSize: longestWord(e.opener) > 15 ? 48 : fit(e.opener, 72, [[110, 60]]),
-            fontWeight: 800,
+            fontWeight: t.sentenceWeight,
             lineHeight: 1.05,
           }}
         >
@@ -295,7 +295,7 @@ export const CARDS: CardDef[] = [
             flexDirection: "column",
             gap: 28,
             fontSize: e.prediction.some((l) => longestWord(l) > 15) ? 40 : 52,
-            fontWeight: 800,
+            fontWeight: t.sentenceWeight,
             lineHeight: 1.1,
           }}
         >

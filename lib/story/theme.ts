@@ -15,6 +15,8 @@ export interface CardTheme {
   clock: { base: string; night: string; peak: string };
   club: { bg: string; fg: string; pillBorder: string };
   display: string; // CSS font-family
+  /** Weight for sentence-length text (opener, predictions). Syne 800 is extra wide, so the brand uses 700. */
+  sentenceWeight: number;
   mono: string;
 }
 
@@ -32,6 +34,7 @@ export const THEMES: Record<ThemeName, CardTheme> = {
     clock: { base: "#C4593A", night: "#5A3E28", peak: "#D4882B" },
     club: { bg: "#D4882B", fg: "#1C1A17", pillBorder: "rgba(28,26,23,0.3)" },
     display: "var(--font-syne), 'Syne', sans-serif",
+    sentenceWeight: 700,
     mono: "var(--font-dm-mono), 'DM Mono', monospace",
   },
   dark: {
@@ -47,6 +50,7 @@ export const THEMES: Record<ThemeName, CardTheme> = {
     clock: { base: "#9B83F5", night: "#4A3F7A", peak: "#C6F432" }, // violet hours, lime peak
     club: { bg: "#C6F432", fg: "#0E0F13", pillBorder: "rgba(14,15,19,0.3)" },
     display: "var(--font-bricolage), 'Bricolage Grotesque', sans-serif",
+    sentenceWeight: 800,
     mono: "var(--font-jetbrains), 'JetBrains Mono', monospace",
   },
 };
