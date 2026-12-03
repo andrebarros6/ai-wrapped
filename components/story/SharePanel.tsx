@@ -8,7 +8,8 @@ import { type CardDef, StoryCard } from "@/components/cards/cards";
 import { encodeShare, tokenFromInput } from "@/lib/share/codec";
 import { jpegsToPdf, pngToJpeg } from "@/lib/share/pdf";
 import { cardFileName, cardToPng, PNG_H, PNG_W, saveBlob } from "@/lib/share/png";
-import { BASE_PATH } from "@/lib/site";
+import { canShareMany, storyFileName, toStoryImage } from "@/lib/share/story";
+import { BASE_PATH, SITE_LINE } from "@/lib/site";
 import type { StoryEdits } from "@/lib/story/edits";
 import type { CardStats } from "@/lib/story/schema";
 import { THEMES } from "@/lib/story/theme";
@@ -37,11 +38,16 @@ export function SharePanel({ stats, edits, deck, index }: Props) {
   const [copied, setCopied] = useState(false);
   const [friend, setFriend] = useState("");
   const shareable = useMemo(() => canShareFiles(), []);
+  // Story images for Instagram, made on the first tap and shared on the second: phones only let a
+  // page open the share sheet right after a tap, and making 8 images takes longer than that.
+  const [stories, setStories] = useState<{ key: string; files: File[]; saved: boolean } | null>(null);
 
   const token = useMemo(() => encodeShare(stats, edits), [stats, edits]);
   const link = `${location.origin}${BASE_PATH}/s#${token}`;
   const friendToken = tokenFromInput(friend);
   const theme = THEMES[edits.theme];
+  const storiesKey = `${token}|${edits.theme}`;
+  const ready = stories?.key === storiesKey ? stories : null;
 
   const render = async (i: number): Promise<Blob> => {
     const node = refs.current[i]?.firstElementChild as HTMLElement | null;
@@ -124,6 +130,56 @@ export function SharePanel({ stats, edits, deck, index }: Props) {
         {error && (
           <p role="alert" className="text-sm text-coral">
             {error}
+          </p>
+        )}
+      </section>
+
+      <section className="flex flex-col gap-3" data-testid="instagram-stories">
+        <h3 className="font-display text-lg font-bold">Instagram Stories</h3>
+        <p className="text-sm text-cream/80">Every card as its own story, sized for Stories.</p>
+        <div className="flex flex-wrap gap-2">
+          {!ready ? (
+            <Btn
+              testId="instagram-make"
+              disabled={!!busy}
+              onClick={() =>
+                run("stories", async () => {
+                  const files: File[] = [];
+                  for (let i = 0; i < deck.length; i++) {
+                    const story = await toStoryImage(await render(i));
+                    files.push(new File([story], storyFileName(i, deck[i].key), { type: "image/png" }));
+                  }
+                  const share = canShareMany(files);
+                  // No share sheet for several files here (most computers): save them instead.
+                  if (!share) files.forEach((f, i) => setTimeout(() => saveBlob(f, f.name), i * 300));
+                  setStories({ key: storiesKey, files, saved: !share });
+                })
+              }
+            >
+              {busy === "stories" ? `Making ${deck.length} stories…` : `Make ${deck.length} stories`}
+            </Btn>
+          ) : (
+            !ready.saved && (
+              <Btn
+                testId="instagram-share"
+                disabled={!!busy}
+                onClick={() =>
+                  run("share-stories", async () => {
+                    await navigator.share({ files: ready.files });
+                  })
+                }
+              >
+                Share to Instagram →
+              </Btn>
+            )
+          )}
+        </div>
+        {ready && (
+          <p className="text-sm text-cream/80" data-testid="instagram-hint">
+            {ready.saved
+              ? `Saved ${ready.files.length} images. In Instagram, tap + → Story and select them in order, 1 to ${ready.files.length}.`
+              : "Pick Instagram, then Stories."}{" "}
+            Each card becomes its own story. Add a link sticker to {SITE_LINE} so friends can make theirs.
           </p>
         )}
       </section>

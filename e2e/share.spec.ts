@@ -68,6 +68,43 @@ test("downloads all eight cards as one LinkedIn carousel PDF", async ({ page }) 
   expect(pdf.length).toBeLessThan(8_000_000);
 });
 
+test("Instagram: makes 8 story images and hands them to the share sheet in one go", async ({ page }) => {
+  // Stand in for a phone's share sheet: record what the page hands over.
+  await page.addInitScript(() => {
+    const w = window as unknown as { shared: { name: string; w: number; h: number }[] };
+    w.shared = [];
+    navigator.canShare = () => true;
+    navigator.share = async (data?: ShareData) => {
+      for (const f of data?.files ?? []) {
+        const b = await createImageBitmap(f);
+        w.shared.push({ name: f.name, w: b.width, h: b.height });
+      }
+    };
+  });
+  await ownStory(page);
+  await page.getByTestId("instagram-make").click();
+  await page.getByTestId("instagram-share").click();
+  await expect(page.getByTestId("instagram-hint")).toContainText("Pick Instagram, then Stories.");
+  await expect.poll(() => page.evaluate(() => (window as unknown as { shared: unknown[] }).shared.length)).toBe(8);
+  const shared = await page.evaluate(() => (window as unknown as { shared: { name: string; w: number; h: number }[] }).shared);
+  expect(shared[0]).toEqual({ name: "ai-wrapped-2026-story-1-opener.png", w: 1080, h: 1920 });
+  expect(shared.every((f) => f.w === 1080 && f.h === 1920)).toBe(true);
+});
+
+test("Instagram: where several files can't be shared, the 8 stories are saved instead", async ({ page }) => {
+  await page.addInitScript(() => {
+    navigator.canShare = () => false;
+  });
+  await ownStory(page);
+  const downloads: string[] = [];
+  page.on("download", (d) => downloads.push(d.suggestedFilename()));
+  await page.getByTestId("instagram-make").click();
+  await expect(page.getByTestId("instagram-hint")).toContainText("Saved 8 images");
+  await expect.poll(() => downloads.length, { timeout: 15_000 }).toBe(8);
+  expect(downloads).toContain("ai-wrapped-2026-story-8-prediction.png");
+  await expect(page.getByTestId("instagram-share")).toHaveCount(0);
+});
+
 test("share link opens the same story, and its stats never reach a server", async ({ page, context }) => {
   await ownStory(page);
   await page.getByTestId("share-panel").waitFor();
