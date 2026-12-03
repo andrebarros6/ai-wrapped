@@ -69,8 +69,8 @@ test("downloads the cover and all eight cards as one LinkedIn carousel PDF", asy
   expect(pdf.length).toBeLessThan(8_000_000);
 });
 
-// Two shares: an iPhone drops Instagram from the share sheet when handed 9 images at once.
-test("Instagram: the cover, then the 8 story images, handed to the share sheet in two goes, link copied", async ({ page, context }) => {
+// One share of at most 8: an iPhone drops Instagram from the share sheet when handed 9 images.
+test("Instagram: a cover and 7 story images (no opener), handed to the share sheet in one go, link copied", async ({ page, context }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   // Stand in for a phone's share sheet: record what the page hands over.
   await page.addInitScript(() => {
@@ -87,21 +87,22 @@ test("Instagram: the cover, then the 8 story images, handed to the share sheet i
     };
   });
   await ownStory(page);
+  await expect(page.getByTestId("instagram-make")).toHaveText("Make 8 stories");
   await page.getByTestId("instagram-make").click();
-  await page.getByTestId("instagram-share-cover").click();
-  await expect(page.getByTestId("instagram-hint")).toContainText("Share the cover first");
-  await expect.poll(() => page.evaluate(() => (window as unknown as { shared: unknown[] }).shared.length)).toBe(1);
-  await page.getByTestId("instagram-share-cards").click();
-  await expect.poll(() => page.evaluate(() => (window as unknown as { shared: unknown[] }).shared.length)).toBe(9);
-  expect(await page.evaluate(() => (window as unknown as { batches: number[] }).batches)).toEqual([1, 8]);
+  await page.getByTestId("instagram-share").click();
+  await expect(page.getByTestId("instagram-hint")).toContainText("Pick Instagram, then Stories.");
+  await expect.poll(() => page.evaluate(() => (window as unknown as { shared: unknown[] }).shared.length)).toBe(8);
+  expect(await page.evaluate(() => (window as unknown as { batches: number[] }).batches)).toEqual([8]);
   const shared = await page.evaluate(() => (window as unknown as { shared: { name: string; w: number; h: number }[] }).shared);
   expect(shared[0]).toEqual({ name: "ai-wrapped-2026-story-0-cover.png", w: 1080, h: 1920 });
-  expect(shared[1].name).toBe("ai-wrapped-2026-story-1-opener.png");
+  expect(shared[1].name).toBe("ai-wrapped-2026-story-1-numbers.png");
+  expect(shared[7].name).toBe("ai-wrapped-2026-story-7-prediction.png");
+  expect(shared.some((f) => f.name.includes("opener"))).toBe(false);
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("https://www.barrosbuilds.com/wrapped");
   expect(shared.every((f) => f.w === 1080 && f.h === 1920)).toBe(true);
 });
 
-test("Instagram: where several files can't be shared, the 9 stories are saved instead", async ({ page }) => {
+test("Instagram: where several files can't be shared, the 8 stories are saved instead", async ({ page }) => {
   await page.addInitScript(() => {
     navigator.canShare = () => false;
   });
@@ -109,11 +110,12 @@ test("Instagram: where several files can't be shared, the 9 stories are saved in
   const downloads: string[] = [];
   page.on("download", (d) => downloads.push(d.suggestedFilename()));
   await page.getByTestId("instagram-make").click();
-  await expect(page.getByTestId("instagram-hint")).toContainText("Saved 9 images");
-  await expect.poll(() => downloads.length, { timeout: 15_000 }).toBe(9);
+  await expect(page.getByTestId("instagram-hint")).toContainText("Saved 8 images");
+  await expect.poll(() => downloads.length, { timeout: 15_000 }).toBe(8);
   expect(downloads).toContain("ai-wrapped-2026-story-0-cover.png");
-  expect(downloads).toContain("ai-wrapped-2026-story-8-prediction.png");
-  await expect(page.getByTestId("instagram-share-cover")).toHaveCount(0);
+  expect(downloads).toContain("ai-wrapped-2026-story-7-prediction.png");
+  expect(downloads.some((d) => d.includes("opener"))).toBe(false);
+  await expect(page.getByTestId("instagram-share")).toHaveCount(0);
 });
 
 test("Share image: the first tap makes the image, the second opens the share sheet", async ({ page }) => {
