@@ -110,6 +110,26 @@ test("Instagram: where several files can't be shared, the 9 stories are saved in
   await expect(page.getByTestId("instagram-share")).toHaveCount(0);
 });
 
+test("Share image: the first tap makes the image, the second opens the share sheet", async ({ page }) => {
+  // A phone blocks the share sheet unless it opens right after a tap, so making the image must come first.
+  await page.addInitScript(() => {
+    const w = window as unknown as { shared: string[] };
+    w.shared = [];
+    navigator.canShare = () => true;
+    navigator.share = async (data?: ShareData) => {
+      for (const f of data?.files ?? []) w.shared.push(f.name);
+    };
+  });
+  await ownStory(page);
+  await page.getByTestId("share-image").click();
+  await expect(page.getByTestId("share-image-ready")).toHaveText("Share the cover →");
+  expect(await page.evaluate(() => (window as unknown as { shared: string[] }).shared)).toEqual([]);
+  await page.getByTestId("share-image-ready").click();
+  await expect
+    .poll(() => page.evaluate(() => (window as unknown as { shared: string[] }).shared))
+    .toEqual(["ai-wrapped-2026-0-cover.png"]);
+});
+
 test("share link opens the same story, and its stats never reach a server", async ({ page, context }) => {
   await ownStory(page);
   await page.getByTestId("share-panel").waitFor();

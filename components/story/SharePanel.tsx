@@ -44,6 +44,8 @@ export function SharePanel({ stats, edits, deck, index }: Props) {
   // Story images for Instagram, made on the first tap and shared on the second: phones only let a
   // page open the share sheet right after a tap, and making 8 images takes longer than that.
   const [stories, setStories] = useState<{ key: string; files: File[]; saved: boolean } | null>(null);
+  // The same two taps for one image: on a phone, making it after the tap leaves the share sheet blocked.
+  const [single, setSingle] = useState<{ key: string; file: File } | null>(null);
 
   const token = useMemo(() => encodeShare(stats, edits), [stats, edits]);
   const link = `${location.origin}${BASE_PATH}/s#${token}`;
@@ -51,6 +53,8 @@ export function SharePanel({ stats, edits, deck, index }: Props) {
   const theme = THEMES[edits.theme];
   const storiesKey = `${token}|${edits.theme}`;
   const ready = stories?.key === storiesKey ? stories : null;
+  const singleKey = `${storiesKey}|${index}`;
+  const singleReady = single?.key === singleKey ? single.file : null;
 
   const render = async (i: number): Promise<Blob> => {
     const node = (i < 0 ? coverRef.current : refs.current[i])?.firstElementChild as HTMLElement | null;
@@ -78,7 +82,9 @@ export function SharePanel({ stats, edits, deck, index }: Props) {
     try {
       await job();
     } catch (err) {
-      if ((err as Error).name !== "AbortError") setError("Couldn't make the image. Try again, or use another browser.");
+      const name = (err as Error).name;
+      if (name === "NotAllowedError") setError("Your phone blocked the share sheet. Tap the button again.");
+      else if (name !== "AbortError") setError("Couldn't make the image. Try again, or use another browser.");
     } finally {
       setBusy(null);
     }
@@ -127,22 +133,33 @@ export function SharePanel({ stats, edits, deck, index }: Props) {
           >
             {busy === "all" ? `Making ${images} images…` : `Download all ${images} (.zip)`}
           </Btn>
-          {shareable && (
-            <Btn
-              testId="share-image"
-              disabled={!!busy}
-              onClick={() =>
-                run("share", async () => {
-                  const file = new File([await render(index)], current.name, {
-                    type: "image/png",
-                  });
-                  await navigator.share({ files: [file], title: "My AI Wrapped 2026" });
-                })
-              }
-            >
-              Share image…
-            </Btn>
-          )}
+          {shareable &&
+            (!singleReady ? (
+              <Btn
+                testId="share-image"
+                disabled={!!busy}
+                onClick={() =>
+                  run("share", async () => {
+                    const file = new File([await render(index)], current.name, { type: "image/png" });
+                    setSingle({ key: singleKey, file });
+                  })
+                }
+              >
+                {busy === "share" ? "Making image…" : "Share image…"}
+              </Btn>
+            ) : (
+              <Btn
+                testId="share-image-ready"
+                disabled={!!busy}
+                onClick={() =>
+                  run("share", async () => {
+                    await navigator.share({ files: [singleReady], title: "My AI Wrapped 2026" });
+                  })
+                }
+              >
+                {index < 0 ? "Share the cover →" : `Share card ${index + 1} →`}
+              </Btn>
+            ))}
         </div>
         {error && (
           <p role="alert" className="text-sm text-coral">
